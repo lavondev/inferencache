@@ -21,6 +21,26 @@ interface ReleaseEntry {
 
 const RELEASES: readonly ReleaseEntry[] = [
   {
+    version: "v0.3.3",
+    date: "December 18, 2026",
+    tag: "Docs",
+    summary: "Clearer first impressions: finished example results, labelled dollar figures, and a glossary.",
+    items: [
+      {
+        title: "Results first",
+        detail: "The example audit and subagent trace open on their finished results, then replay.",
+      },
+      {
+        title: "Plain terms",
+        detail: "Dollar figures are labelled as API-equivalent, and a glossary explains the terms the page uses.",
+      },
+      {
+        title: "Contributing",
+        detail: "New contributing guide and code of conduct, and a list of the log formats that are read and tested.",
+      },
+    ],
+  },
+  {
     version: "v0.3.2",
     date: "December 18, 2026",
     tag: "CLI",

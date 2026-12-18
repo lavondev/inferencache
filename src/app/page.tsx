@@ -7,6 +7,7 @@ import { AgentMarks, HeroAuditRun } from "@/components/HeroAuditRun";
 import { BrandGlyph } from "@/components/Logo";
 import { QuickstartShowcase } from "@/components/QuickstartShowcase";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Glossary } from "@/components/Glossary";
 import { SiteHeader } from "@/components/SiteHeader";
 import SlideTextButton from "@/components/kokonutui/slide-text-button";
 
@@ -84,8 +85,8 @@ export default function Home() {
             </h1>
 
             <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-pretty text-muted sm:text-[18px]">
-              Zero-dependency, read-only local forensics for Claude Code, Codex, and Antigravity.
-              See why warm caches drop and quotas vanish—with zero hooks and zero proxy.
+              For developers who use Claude Code, Codex, or Antigravity and want to know where their tokens
+              and quota go. It reads the logs already on your machine, read-only, with no hooks and no proxy.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-2.5">
@@ -115,13 +116,20 @@ export default function Home() {
             </div>
           </div>
 
-          <HeroAuditRun />
+          <div className="min-w-0">
+            <HeroAuditRun />
+            <p className="mt-3 px-1 text-[12.5px] leading-relaxed text-faint">
+              Example figures. Dollar amounts are API-equivalent: what the tokens would cost at the providers&rsquo;
+              list prices. On a flat subscription they aren&rsquo;t your bill; they show what is eating your quota.
+            </p>
+          </div>
         </section>
 
         {/* ===================================================================
             SECTION 1 — 2+3 Hairline Bento Grid (Kokonut UI powered)
            =================================================================== */}
         <ForensicsBento />
+        <Glossary />
 
         {/* ===================================================================
             SECTION 2 — 30-Second Quickstart (SmoothTab + AITerminal)
@@ -170,7 +178,7 @@ export default function Home() {
               <div className="flex size-28 items-center justify-center rounded-[28px] shadow-[0_20px_42px_-16px_rgba(0,0,0,0.55)] sm:size-32">
                 <BrandGlyph className="size-28 sm:size-32" />
               </div>
-              <p className="font-mono text-[12px] text-faint">v0.3.2 · Apache-2.0</p>
+              <p className="font-mono text-[12px] text-faint">v0.3.3 · Apache-2.0</p>
             </div>
           </div>
         </section>

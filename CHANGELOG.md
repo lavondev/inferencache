@@ -2,6 +2,15 @@
 
 All notable changes to Inferencache are documented in this file.
 
+## [0.3.3] - 2026-12-18
+
+### Site and docs
+- The landing page's example audit and subagent trace open on their finished results instead of empty or zeroed cards, then replay.
+- Dollar figures are labelled as API-equivalent, with what that means on a flat subscription, and a short glossary explains cache TTL, cache cliffs, fresh work, compaction and retry spirals.
+- The spend card's rolling digits no longer read as a run of 0–9 in screen readers' text and copy-paste.
+- The semantic-cache benchmarks are presented as the background research behind the product, with the exact figures and the command that reproduces them.
+- New CONTRIBUTING.md and CODE_OF_CONDUCT.md, and a README section on which log formats are read and tested.
+
 ## [0.3.2] - 2026-12-18
 
 ### CLI

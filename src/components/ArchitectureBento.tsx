@@ -233,12 +233,12 @@ export function ArchitectureBento() {
           <div className="flex min-h-[380px] flex-col justify-between gap-8 bg-paper p-6 sm:p-9">
             <div className="max-w-md">
               <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
-                Open R&amp;D benchmarks, not black-box claims
+                Background research: why there&apos;s no response cache
               </h3>
               <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
-                Why doesn&apos;t Inferencache put a semantic response cache in front of coding agents?
-                Our reproducible Apache-2.0 harness proves how cosine similarity fails silently on
-                negations, numbers, and stateful prompts.
+                Inferencache started as a semantic cache for AI responses. We measured it first: matching
+                prompts by similarity returns wrong answers on negations, numbers, and stateful prompts,
+                so the product became this log audit instead. The harness is open, so you can rerun it.
               </p>
             </div>
 
@@ -263,7 +263,7 @@ export function ArchitectureBento() {
                   href="/benchmarks"
                   className="inline-flex items-center gap-1 text-[13px] font-medium text-ink transition-colors hover:text-accent"
                 >
-                  <span>Explore benchmarks</span>
+                  <span>See the research</span>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </div>

@@ -243,7 +243,8 @@ export default function AIAgentLanes({
     elapsed ?? 0,
     ...lanes.flatMap((l) => l.steps.map((s) => s.end))
   );
-  const [played, setNow] = useState(0);
+  // Opens on the finished run, so a page read before the card is seen (or without scripts) shows a full trace.
+  const [played, setNow] = useState(total);
   const now = elapsed ?? played;
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState(lanes[0]?.id ?? "");
@@ -285,7 +286,10 @@ export default function AIAgentLanes({
     if (!seen) {
       return;
     }
-    const id = setTimeout(() => setPlaying(true), 500);
+    const id = setTimeout(() => {
+      setNow(0);
+      setPlaying(true);
+    }, 500);
     return () => clearTimeout(id);
   }, [live, reduceMotion, total, seen]);
 
