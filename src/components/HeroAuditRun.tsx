@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils";
 /**
  * The hero's example audit: each agent's logs are read and checked step by step, timers and counts climb, and the waste
  * each check finds adds up at the foot of the card. The figures are an example, and the card says so.
+ *
+ * The card opens on the finished audit, so a visitor who glances (or a reader without scripts) sees the results, not a
+ * row of zeros; after a short hold the run replays from the start.
  */
 
 interface Step {
@@ -139,7 +142,7 @@ function useReducedMotion() {
 
 export function HeroAuditRun({ className }: { className?: string }) {
   const still = useReducedMotion();
-  const [clock, setClock] = useState(0);
+  const [clock, setClock] = useState(RUN);
   const [paused, setPaused] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const onScreen = useRef(true);

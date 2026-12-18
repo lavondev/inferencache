@@ -128,6 +128,18 @@ The compact card, here over 30 days of made-up logs:
 | **Branches, sessions and hot files** | The git branches and sessions that cost the most, and files read whole again and again. | Split long sessions; point agents at the part of a file they need. |
 | **Parse health** | Lines it couldn't read, unknown record types and models with no price, reported instead of silently dropped. | Usually nothing. A warning after an agent update means its log format changed; please open an issue. |
 
+## Log formats it reads
+
+Agents change their log formats without notice, so here is exactly what Inferencache reads and how a change shows up.
+
+| Agent | Files | What it uses |
+| :--- | :--- | :--- |
+| Claude Code | `~/.claude/projects/<folder>/<session>.jsonl`, plus `subagents/*.jsonl` | One line per reply with its token counts, counted once per message id. |
+| Codex | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` | `token_usage_record` lines per response (older logs: running totals in `token_count` lines), and the plan's 5-hour and weekly limits. |
+| Antigravity | `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl` | `PLANNER_RESPONSE` lines: uncached input, cache reads, output, model and tool calls. `transcript_full.jsonl` is skipped to avoid double counting. |
+
+Each format is covered by tests in [`packages/cache/test`](packages/cache/test), built from made-up records in these shapes, and CI runs them on macOS, Linux and Windows with Node 20, 22 and 24. When an agent update changes its format, the **Parse health** check reports the lines it couldn't read instead of silently dropping them; `usage --json` includes it as `parseHealth`. If you see a warning, please [open an issue](CONTRIBUTING.md#report-a-bug).
+
 ## Try it on sample data
 
 From a clone of this repo you can generate 30 days of made-up logs for all three agents and open the dashboard on them, without touching your own. This is how the screenshots above were made, and it's handy for demos and recordings:
@@ -181,9 +193,11 @@ Logs in other folders: set `CLAUDE_CONFIG_DIR` (several folders separated by com
 
 Prices live in [`packages/engine/src/pricing/prices.json`](packages/engine/src/pricing/prices.json) and [`packages/cache/src/gemini-prices.json`](packages/cache/src/gemini-prices.json), with the date and source of every price. A [daily job](.github/workflows/price-sync.yml) compares them with LiteLLM's community price map and opens a pull request for new models and changed prices; a person checks each one against the official pricing page before it merges, and the next npm release ships it. The CLI itself never goes online to fetch prices.
 
-## Open-source benchmarks
+## Background research: why there's no semantic cache
 
-Why doesn't Inferencache put a semantic cache in front of your agents? We measured it. The benchmark harness in [`packages/bench`](packages/bench) tests cosine-similarity caching on 40,430 Quora question pairs, 63,796 LM Arena prompts and 2,902 adversarial traps, across local ONNX runtimes. Even at a 0.99 similarity cutoff, more than 6% of cache hits return the wrong answer. Explore it at [inferencache.com/benchmarks](https://inferencache.com/benchmarks).
+Inferencache began as a semantic cache: reuse an earlier AI answer when a new prompt is similar enough. Before building it we measured whether that is safe, and it isn't, so the product became the log audit above. The harness in [`packages/bench`](packages/bench) is open so you can check the numbers.
+
+On the Quora Question Pairs set (40,430 labelled pairs), a strict 0.99 cosine-similarity cutoff still matched questions that Quora labels as different: 61 of 981 hits (6.2%) with BGE-small, and 50 of 604 (8.3%) with MiniLM. The committed results are in [`packages/bench/results/qqp.json`](packages/bench/results/qqp.json); `npm run bench -w @inferencache/bench -- qqp` reruns them. The harness also covers 63,796 LM Arena prompts and 2,902 adversarial traps. Explore it at [inferencache.com/benchmarks](https://inferencache.com/benchmarks).
 
 <p align="center">
   <img src="docs/assets/benchmarks-evidence.png" alt="The benchmarks page: a cosine cutoff slider over 40,430 Quora pairs, with the wrong-hit rate at each cutoff" width="880" />
@@ -232,7 +246,7 @@ Before a release, CI installs the packed npm tarball on macOS, Linux and Windows
 
 ## Contributing and license
 
-Issues and pull requests are welcome, especially reports of log formats that changed after an agent update (anonymized), and benchmark runs on hardware we haven't covered.
+Issues and pull requests are welcome, especially reports of log formats that changed after an agent update (anonymized), and benchmark runs on hardware we haven't covered. See [CONTRIBUTING.md](CONTRIBUTING.md) to get set up, and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Licensed under [Apache 2.0](LICENSE). The CLI, dashboard and benchmarks are free to run locally, for good.
 

@@ -284,11 +284,8 @@ function RollingNumber({ value }: { value: string }) {
               className="absolute inset-x-0 top-0 flex flex-col transition-transform duration-[380ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
               style={{ transform: `translateY(-${Number(char) * 10}%)` }}
             >
-              {DIGITS.map((d) => (
-                <span className="block h-[1em] leading-none" key={d}>
-                  {d}
-                </span>
-              ))}
+              {/* The wheel's digits are drawn by CSS, so text tools and copy-paste read only the shown value. */}
+              <span className="block whitespace-pre leading-none before:content-[attr(data-wheel)]" data-wheel={DIGITS.join("\n")} />
             </span>
           </span>
         );

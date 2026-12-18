@@ -1,6 +1,6 @@
 {
   "name": "@inferencache/cache",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "license": "Apache-2.0",
   "description": "Zero-dependency, read-only local diagnostics for Claude Code, Codex, and Antigravity session logs—spot TTL cache breaks, non-cache token burn, unused MCP schemas, payload bloat, retry spirals, and subagent routing.",

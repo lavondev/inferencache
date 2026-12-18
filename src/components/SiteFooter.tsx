@@ -119,7 +119,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col justify-between gap-3 border-t border-rule pt-6 text-[13px] text-faint sm:flex-row sm:items-center">
-          <p>Inferencache · v0.3.2 · Apache-2.0 · Node &gt;= 20</p>
+          <p>Inferencache · v0.3.3 · Apache-2.0 · Node &gt;= 20</p>
           <div className="flex items-center gap-5">
             <a
               href={GITHUB_URL}
