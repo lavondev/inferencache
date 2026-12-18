@@ -1,0 +1,71 @@
+# Daily: bring the price tables up to date from LiteLLM's community price map and open (or refresh) one pull request
+# for a person to check against the official pricing pages, which stay the source. Nothing merges by itself.
+# A bad download (LiteLLM merged a broken file in January 2026) is reported as a warning and changes nothing.
+#
+# Needs Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests". Pull requests
+# opened with the workflow's token don't start other workflows, so this job runs the price tests itself first.
+name: Price sync
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: price-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Download LiteLLM's price map
+        id: download
+        continue-on-error: true
+        run: >
+          curl -fsSL --max-time 60 -o "$RUNNER_TEMP/litellm.json"
+          https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json
+      - name: Update the tables
+        id: sync
+        if: steps.download.outcome == 'success'
+        continue-on-error: true
+        run: |
+          count=$(node packages/engine/scripts/price-sync.mjs "$RUNNER_TEMP/litellm.json" \
+            packages/engine/src/pricing/prices.json packages/cache/src/gemini-prices.json "$RUNNER_TEMP/description.md")
+          echo "changes=$count" >> "$GITHUB_OUTPUT"
+          echo "$count change(s)."
+      - name: Report a bad download without failing
+        if: steps.download.outcome != 'success' || steps.sync.outcome != 'success'
+        run: echo "::warning::LiteLLM's price map couldn't be downloaded or read today. Nothing changed."
+      - name: Check the updated tables
+        if: steps.sync.outcome == 'success' && steps.sync.outputs.changes != '0'
+        run: |
+          npm ci
+          npm run sync-prices -w @inferencache/cache
+          npx vitest run packages/engine packages/cache
+      - name: Open or refresh the pull request
+        if: steps.sync.outcome == 'success' && steps.sync.outputs.changes != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && { echo "Only skipped changes; nothing to commit."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C automation/prices
+          git commit -qam "chore(prices): update price tables from LiteLLM ($(date -u +%F))"
+          git push -f origin automation/prices
+          if gh pr view automation/prices --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit automation/prices --body-file "$RUNNER_TEMP/description.md"
+          else
+            gh pr create --head automation/prices --base main --title "Update model prices" --body-file "$RUNNER_TEMP/description.md"
+          fi

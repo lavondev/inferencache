@@ -1,0 +1,78 @@
+{
+  "measuredAt": "2026-12-06T20:57:31.157Z",
+  "node": "v23.6.1",
+  "platform": "darwin-arm64",
+  "dataset": "https://huggingface.co/datasets/vCache/SemBenchmarkLmArena/resolve/main/train.parquet",
+  "embedding": "emb_e5_large_v2",
+  "order": "dataset order",
+  "results": [
+    {
+      "threshold": 0.99,
+      "requests": 63796,
+      "hits": 22210,
+      "wrongHits": 1725,
+      "hitRate": 0.3481409492758167,
+      "errorRate": 0.027039312809580537,
+      "errorRateCi": [
+        0.025808857554894916,
+        0.028326725126551742
+      ],
+      "cacheSize": 41586,
+      "indexRecall": {
+        "checked": 637,
+        "agreed": 637
+      }
+    },
+    {
+      "threshold": 0.98,
+      "requests": 63796,
+      "hits": 34950,
+      "wrongHits": 2633,
+      "hitRate": 0.5478399899680231,
+      "errorRate": 0.04127218007398583,
+      "errorRateCi": [
+        0.03975599758637072,
+        0.04284360560762844
+      ],
+      "cacheSize": 28846,
+      "indexRecall": {
+        "checked": 637,
+        "agreed": 637
+      }
+    },
+    {
+      "threshold": 0.97,
+      "requests": 63796,
+      "hits": 43728,
+      "wrongHits": 3312,
+      "hitRate": 0.6854348234999059,
+      "errorRate": 0.05191548059439463,
+      "errorRateCi": [
+        0.05022070539643158,
+        0.053664217101557825
+      ],
+      "cacheSize": 20068,
+      "indexRecall": {
+        "checked": 637,
+        "agreed": 637
+      }
+    }
+  ],
+  "published": [
+    {
+      "threshold": 0.99,
+      "errorRate": 0.025,
+      "hitRate": 0.37
+    },
+    {
+      "threshold": 0.98,
+      "errorRate": 0.041,
+      "hitRate": 0.53
+    },
+    {
+      "threshold": 0.97,
+      "errorRate": 0.052,
+      "hitRate": 0.67
+    }
+  ]
+}

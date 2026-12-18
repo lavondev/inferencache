@@ -1,0 +1,293 @@
+{
+  "measuredAt": "2026-12-06T20:38:44.139Z",
+  "node": "v23.6.1",
+  "platform": "darwin-arm64",
+  "dataset": "nyu-mll/glue qqp validation",
+  "pairs": 40430,
+  "results": {
+    "minilm": {
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "embedSeconds": 201.786999417,
+      "sweep": [
+        {
+          "threshold": 0.7,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 23268,
+          "wrongHits": 9341,
+          "hitRate": 0.5755132327479594,
+          "wrongAmongHits": 0.40145263881725973,
+          "duplicatesCaught": 0.9356399059455828,
+          "wrongAmongHitsCi": [
+            0.3951708208727669,
+            0.40776699217938095
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 20337,
+          "wrongHits": 7358,
+          "hitRate": 0.5030175612169181,
+          "wrongAmongHits": 0.3618036091852289,
+          "duplicatesCaught": 0.8719516291568693,
+          "wrongAmongHitsCi": [
+            0.35522598955994056,
+            0.3684334287406278
+          ]
+        },
+        {
+          "threshold": 0.8,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 16722,
+          "wrongHits": 5305,
+          "hitRate": 0.413603759584467,
+          "wrongAmongHits": 0.317246740820476,
+          "duplicatesCaught": 0.767013772253947,
+          "wrongAmongHitsCi": [
+            0.31023528752379614,
+            0.3243421438444406
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 12479,
+          "wrongHits": 3324,
+          "hitRate": 0.3086569379173881,
+          "wrongAmongHits": 0.26636749739562465,
+          "duplicatesCaught": 0.6150487067517635,
+          "wrongAmongHitsCi": [
+            0.25868411036747263,
+            0.274194685434919
+          ]
+        },
+        {
+          "threshold": 0.9,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 7915,
+          "wrongHits": 1643,
+          "hitRate": 0.19577046747464755,
+          "wrongAmongHits": 0.20758054327226785,
+          "duplicatesCaught": 0.42136378904937855,
+          "wrongAmongHitsCi": [
+            0.19878830065976966,
+            0.21665650379243706
+          ]
+        },
+        {
+          "threshold": 0.95,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 3574,
+          "wrongHits": 487,
+          "hitRate": 0.08839970319069998,
+          "wrongAmongHits": 0.13626189143816453,
+          "duplicatesCaught": 0.20738998992274102,
+          "wrongAmongHitsCi": [
+            0.12540417501102114,
+            0.1479007136123321
+          ]
+        },
+        {
+          "threshold": 0.97,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 1970,
+          "wrongHits": 206,
+          "hitRate": 0.04872619342072718,
+          "wrongAmongHits": 0.10456852791878173,
+          "duplicatesCaught": 0.11850856567013772,
+          "wrongAmongHitsCi": [
+            0.09181675222022381,
+            0.11885952494406332
+          ]
+        },
+        {
+          "threshold": 0.98,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 1248,
+          "wrongHits": 99,
+          "hitRate": 0.030868167202572346,
+          "wrongAmongHits": 0.07932692307692307,
+          "duplicatesCaught": 0.07719180382935842,
+          "wrongAmongHitsCi": [
+            0.0655915314366332,
+            0.0956442031802704
+          ]
+        },
+        {
+          "threshold": 0.99,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 604,
+          "wrongHits": 50,
+          "hitRate": 0.014939401434578283,
+          "wrongAmongHits": 0.08278145695364239,
+          "duplicatesCaught": 0.03721867651998657,
+          "wrongAmongHitsCi": [
+            0.06335414057597738,
+            0.10748247212048828
+          ]
+        }
+      ],
+      "published080": {
+        "hitRate": 0.41,
+        "wrongAmongHits": 0.32,
+        "duplicatesCaught": 0.77
+      }
+    },
+    "bge": {
+      "model": "BAAI/bge-small-en-v1.5",
+      "embedSeconds": 394.782576,
+      "sweep": [
+        {
+          "threshold": 0.7,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 30616,
+          "wrongHits": 15773,
+          "hitRate": 0.7572594607964382,
+          "wrongAmongHits": 0.5151881369218709,
+          "duplicatesCaught": 0.9971783674840443,
+          "wrongAmongHitsCi": [
+            0.5095883438163265,
+            0.5207841189857019
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 27364,
+          "wrongHits": 12716,
+          "hitRate": 0.6768241404897354,
+          "wrongAmongHits": 0.46469814354626515,
+          "duplicatesCaught": 0.9840779308028217,
+          "wrongAmongHitsCi": [
+            0.45879400626376227,
+            0.470612191410226
+          ]
+        },
+        {
+          "threshold": 0.8,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 23266,
+          "wrongHits": 9345,
+          "hitRate": 0.5754637645312887,
+          "wrongAmongHits": 0.40165907332588324,
+          "duplicatesCaught": 0.9352368155861606,
+          "wrongAmongHitsCi": [
+            0.39537641948282687,
+            0.4079741972227032
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 17785,
+          "wrongHits": 5843,
+          "hitRate": 0.43989611674499135,
+          "wrongAmongHits": 0.3285352825414675,
+          "duplicatesCaught": 0.8022841787033926,
+          "wrongAmongHitsCi": [
+            0.32167005481273225,
+            0.33547456780282925
+          ]
+        },
+        {
+          "threshold": 0.9,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 11292,
+          "wrongHits": 2693,
+          "hitRate": 0.2792975513232748,
+          "wrongAmongHits": 0.23848742472546935,
+          "duplicatesCaught": 0.5776956667786363,
+          "wrongAmongHitsCi": [
+            0.23071684536269416,
+            0.24643587958344887
+          ]
+        },
+        {
+          "threshold": 0.95,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 5026,
+          "wrongHits": 688,
+          "hitRate": 0.1243136284936928,
+          "wrongAmongHits": 0.1368881814564266,
+          "duplicatesCaught": 0.29143432986227746,
+          "wrongAmongHitsCi": [
+            0.12766208130046863,
+            0.14666894335843916
+          ]
+        },
+        {
+          "threshold": 0.97,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 2860,
+          "wrongHits": 255,
+          "hitRate": 0.0707395498392283,
+          "wrongAmongHits": 0.08916083916083917,
+          "duplicatesCaught": 0.1750083977158213,
+          "wrongAmongHitsCi": [
+            0.07926007356916467,
+            0.10016381635547361
+          ]
+        },
+        {
+          "threshold": 0.98,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 1902,
+          "wrongHits": 134,
+          "hitRate": 0.04704427405392036,
+          "wrongAmongHits": 0.07045215562565721,
+          "duplicatesCaught": 0.11877729257641921,
+          "wrongAmongHitsCi": [
+            0.05979605946011772,
+            0.08283992875632169
+          ]
+        },
+        {
+          "threshold": 0.99,
+          "verifierThreshold": null,
+          "pairs": 40430,
+          "hits": 981,
+          "wrongHits": 61,
+          "hitRate": 0.024264160277022013,
+          "wrongAmongHits": 0.06218144750254842,
+          "duplicatesCaught": 0.06180718844474303,
+          "wrongAmongHitsCi": [
+            0.048710744881318185,
+            0.07906777300419762
+          ]
+        }
+      ],
+      "published080": {
+        "hitRate": 0.58,
+        "wrongAmongHits": 0.4,
+        "duplicatesCaught": 0.94
+      }
+    }
+  },
+  "published099": {
+    "wrongAmongHits": [
+      0.06,
+      0.08
+    ],
+    "duplicatesCaught": [
+      0.04,
+      0.12
+    ]
+  }
+}

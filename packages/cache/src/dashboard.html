@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local coding-agent forensics and API Shadow. What a cache would have done with logged requests.">
+  <title>Inferencache</title>
+  <link rel="icon" type="image/png" href="/_inferencache/logo.png">
+  <link rel="preload" href="/_inferencache/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/_inferencache/theme.js"></script>
+  <link rel="stylesheet" href="/_inferencache/dashboard.css">
+  <script src="/_inferencache/dashboard.js" defer></script>
+</head>
+<body class="flex min-h-svh flex-col bg-paper text-ink antialiased">
+  <a class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-paper" href="#main">Skip to content</a>
+  <header id="ic-topbar-shell" class="sticky top-0 z-40 transition-[background-color,box-shadow] duration-200 data-scrolled:bg-paper/85 data-scrolled:shadow-[0_1px_0_0_var(--rule)] data-scrolled:backdrop-blur-md">
+    <div class="mx-auto flex h-16 w-full max-w-[80rem] items-center justify-between gap-2 px-5 sm:px-8">
+      <div id="topbar-root" class="flex min-w-0 flex-1 items-center justify-between gap-3"></div>
+      <!--top-right-slot-->
+    </div>
+    <div id="mobile-nav-root" class="mx-auto w-full max-w-[80rem] px-5 sm:px-8 md:hidden"></div>
+  </header>
+  <main id="main" class="mx-auto w-full max-w-[80rem] flex-1 px-5 pt-4 pb-10 outline-none sm:px-8 sm:pt-6" tabindex="-1">
+    <div id="dashboard-root"></div>
+    <noscript>
+      <p class="pt-16 text-muted">Turn on JavaScript to read your local Inferencache report.</p>
+    </noscript>
+  </main>
+</body>
+</html>

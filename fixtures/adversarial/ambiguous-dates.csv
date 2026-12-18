@@ -1,0 +1,4 @@
+usage_date_utc,model_version,api_key,workspace,usage_type,context_window,usage_input_tokens_no_cache,usage_input_tokens_cache_write_5m,usage_input_tokens_cache_write_1h,usage_input_tokens_cache_read,usage_output_tokens,web_search_count,inference_geo,speed
+01/02/2026,claude-opus-5-5,weekly-digest,Default,standard,0-200k,1000000,0,0,0,10000,0,global,standard
+03/04/2026,claude-opus-5-5,weekly-digest,Default,standard,0-200k,1000000,0,0,0,10000,0,global,standard
+05/06/2026,claude-opus-5-5,weekly-digest,Default,standard,0-200k,1000000,0,0,0,10000,0,global,standard

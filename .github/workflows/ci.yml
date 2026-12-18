@@ -1,0 +1,80 @@
+# Typecheck, lint (including the engine's no-network rule) and Vitest with fast-check on every push.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # next-env.d.ts and .next/types are generated and gitignored; tsc needs them.
+      - name: Generate Next.js types
+        run: npx next typegen
+      - name: Typecheck (app and engine)
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build @inferencache/cache CLI
+        run: npm run build -w @inferencache/cache
+      - name: Pack @inferencache/cache as npm would publish it
+        run: mkdir -p pkg && npm pack -w @inferencache/cache --pack-destination pkg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cache-tarball
+          path: pkg/*.tgz
+          retention-days: 7
+      - name: Build
+        run: npm run build
+
+  # The site and README promise Node >= 20 on macOS, Linux and Windows. Install the packed tarball on each and use it
+  # the way a new user would, over made-up logs. Runs on pull requests and main, where it gates a merge or a release.
+  package:
+    needs: check
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cache-tarball
+          path: ${{ runner.temp }}/pkg
+      - name: Install the tarball into an empty project
+        run: |
+          mkdir -p "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          npm init -y > /dev/null
+          npm install "$RUNNER_TEMP"/pkg/*.tgz --no-audit --no-fund
+          npx --no-install inferencache --help > /dev/null
+      - name: Write made-up logs
+        run: node packages/cache/scripts/demo-logs.mjs "$RUNNER_TEMP/demo"
+      - name: Use it like a new user
+        run: node packages/cache/scripts/smoke.mjs "$RUNNER_TEMP/app/node_modules/@inferencache/cache/dist/cli.js" "$RUNNER_TEMP/demo"

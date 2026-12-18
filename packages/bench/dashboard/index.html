@@ -1,0 +1,328 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .ib { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .ib h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .ib h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .ib p { margin: 0; line-height: 1.5; }
+  .ib-lede { font-size: var(--cds-font-size-body); max-width: 60rem; }
+  .ib-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ib-section { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .ib-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--cds-gap-md); }
+  .ib-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-height: 6rem; }
+  .ib-card-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ib-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .ib-name { font-weight: var(--cds-font-weight-medium); }
+  .ib-tablewrap { overflow-x: auto; }
+  .ib table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .ib th, .ib td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .ib th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+  .ib td.ib-num, .ib th.ib-num { text-align: right; white-space: nowrap; }
+  .ib-good { color: var(--color-ok); }
+  .ib-bad { color: var(--color-bad); }
+  .ib-tag { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-left: var(--cds-gap-xs); }
+  .ib-pending { color: var(--color-fg-muted); font-style: italic; }
+  .ib-chart { position: relative; min-height: 260px; }
+  .ib-chart svg { display: block; width: 100%; }
+  .ib-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .ib-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .ib-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ib-swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; margin-right: var(--cds-gap-xs); vertical-align: -1px; }
+  .ib details summary { cursor: pointer; color: var(--color-fg-muted); }
+  .ib details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2rem; line-height: 1.6; }
+</style>
+
+<div class="ib">
+  <header class="ib-section" id="top">
+    <h1 data-read lang="en">Is the local cache fast and accurate on this Mac?</h1>
+    <p class="ib-lede" data-read lang="en">Finding the closest cached question among half a million takes <b data-draw="lede-ms" data-source="vector_search" data-field="median_ms" data-where="data=Clustered (like real embeddings)" class="dash-skeleton">—</b> ms. Our way of counting cache hits matches the published Quora study to within <b data-draw="lede-gap" data-source="quora_max_gap" class="dash-skeleton">—</b> percentage points.</p>
+    <p class="ib-muted">These are measurements from the M1 benchmark harness (<code>packages/bench</code>), run on this machine. Before the cache serves any answer, they show which parts run fast here and check that the harness counts hits and wrong answers the same way published work does.</p>
+  </header>
+
+  <section class="ib-section" id="run">
+    <h2>The fastest way to run the cache's models on this Mac</h2>
+    <p class="ib-muted">Every model is tried on every backend this OS offers (CPU, Core ML, the GPU through Metal), one at a time. The recommendation is the fastest option that gives the same answers as the plain CPU version and loses no accuracy.</p>
+    <p class="ib-pending" data-pending="backends" hidden>Still being measured. This section fills in when the comparison finishes.</p>
+    <div class="ib-cards" id="run-picks">
+      <div class="ib-card" id="pick-embed">
+        <span class="ib-card-label">Recommended for turning questions into vectors</span>
+        <span class="ib-name dash-skeleton" data-draw="pick-embed-name" data-source="backends" data-field="option" data-where="job=Embedding&amp;recommended=yes">—</span>
+        <span><span class="ib-big dash-skeleton" data-draw="pick-embed-ms" data-source="backends" data-field="median_ms" data-where="job=Embedding&amp;recommended=yes">—</span> ms per question</span>
+      </div>
+      <div class="ib-card" id="pick-verify">
+        <span class="ib-card-label">Recommended for the answer checker (verifier)</span>
+        <span class="ib-name dash-skeleton" data-draw="pick-verify-name" data-source="backends" data-field="option" data-where="job=Verifier&amp;recommended=yes">—</span>
+        <span><span class="ib-big dash-skeleton" data-draw="pick-verify-ms" data-source="backends" data-field="batch_ms" data-where="job=Verifier&amp;recommended=yes">—</span> ms for 50 candidates</span>
+      </div>
+    </div>
+    <div class="ib-tablewrap">
+      <table id="backends-table" data-source="backends" data-row-key="option">
+        <thead>
+          <tr>
+            <th data-field="option">Option</th>
+            <th data-field="uses">Uses</th>
+            <th class="ib-num" data-field="median_ms">One input (ms)</th>
+            <th class="ib-num" data-field="batch_ms">Batch (ms)</th>
+            <th class="ib-num" data-field="memory_mb">Memory (MB)</th>
+            <th class="ib-num" data-field="download_mb">Download (MB)</th>
+            <th class="ib-num" data-field="accuracy">Accuracy</th>
+            <th class="ib-num" data-field="same_calls_as_cpu">Same answers as CPU</th>
+          </tr>
+        </thead>
+        <tbody data-draw="backends-rows"></tbody>
+      </table>
+    </div>
+    <p class="ib-muted">One input is what the cache needs per request, so it decides the pick. The batch is 32 questions for embedding and 50 candidate pairs for the verifier. Accuracy is the share of real duplicate questions caught when no more than 10% of hits are wrong, measured on 3,000 Quora pairs. The verifier is timed only, because this one isn't trained to judge duplicates.</p>
+  </section>
+
+  <section class="ib-section" id="search">
+    <h2>Finding the closest cached question</h2>
+    <div class="ib-cards">
+      <div class="ib-card">
+        <span class="ib-card-label">Median search time, 500,000 cached questions</span>
+        <span><span class="ib-big dash-skeleton" data-draw="search-ms" data-source="vector_search" data-field="median_ms" data-where="data=Clustered (like real embeddings)">—</span> ms</span>
+        <span class="ib-muted">Published: <span data-draw="search-pub-ms" data-source="vector_search" data-field="published_median_ms" data-where="data=Clustered (like real embeddings)">—</span> ms</span>
+      </div>
+      <div class="ib-card">
+        <span class="ib-card-label">Found the true closest match</span>
+        <span class="ib-big dash-skeleton" data-draw="search-recall" data-source="vector_search" data-field="recall" data-where="data=Clustered (like real embeddings)">—</span>
+        <span class="ib-muted">Published: <span data-draw="search-pub-recall" data-source="vector_search" data-field="published_recall" data-where="data=Clustered (like real embeddings)">—</span></span>
+      </div>
+    </div>
+    <div class="ib-tablewrap">
+      <table id="search-table" data-source="vector_search" data-row-key="data">
+        <thead>
+          <tr>
+            <th data-field="data">Test vectors</th>
+            <th class="ib-num" data-field="median_ms">Median (ms)</th>
+            <th class="ib-num" data-field="p99_ms">Slowest 1% (ms)</th>
+            <th class="ib-num" data-field="recall">Found true closest</th>
+            <th class="ib-num" data-field="build_seconds">Index build (s)</th>
+          </tr>
+        </thead>
+        <tbody data-draw="search-rows"></tbody>
+      </table>
+    </div>
+    <p class="ib-muted">Synthetic vectors, 384 numbers each, searched with USearch. Clustered vectors behave like real question embeddings. In uniform random ones every vector is almost equally far from every other, so no index can reliably find the closest; that row shows the worst case, not what real traffic sees.</p>
+  </section>
+
+  <section class="ib-section" id="checks">
+    <h2>Do our counts match the published studies?</h2>
+    <p class="ib-muted">Before trusting the harness on your own traffic, we rerun two published experiments and compare. Close agreement means hits and wrong answers are counted the same way.</p>
+
+    <h3 class="ib-name" id="quora-heading">Quora duplicate questions (semantic-cache-audit, threshold 0.80)</h3>
+    <p class="ib-pending" data-pending="quora_check" hidden>Still being measured.</p>
+    <div class="ib-tablewrap">
+      <table id="quora-table" data-source="quora_check" data-row-key="model,measure">
+        <thead>
+          <tr>
+            <th data-field="model">Embedding model</th>
+            <th data-field="measure">Measure</th>
+            <th class="ib-num" data-field="measured">Ours</th>
+            <th class="ib-num" data-field="published">Published</th>
+            <th class="ib-num" data-field="gap_points">Difference</th>
+          </tr>
+        </thead>
+        <tbody data-draw="quora-rows"></tbody>
+      </table>
+    </div>
+
+    <h3 class="ib-name" id="sweep-heading">Wrong answers among hits, by similarity threshold</h3>
+    <div class="ib-legend" data-draw="sweep-legend" data-source="quora_sweep"></div>
+    <div class="ib-chart" id="sweep-chart" data-draw="sweep-chart" data-source="quora_sweep"></div>
+    <p class="ib-muted">A cache that serves any stored answer above a fixed similarity serves a lot of wrong ones on general questions: even at 0.99, several percent of hits are wrong. This is why the design adds an answer checker on every match.</p>
+
+    <h3 class="ib-name" id="vcache-heading">vCache's LM Arena benchmark (paper Table 3, fixed thresholds)</h3>
+    <p class="ib-pending" data-pending="vcache_check" hidden>Still being measured: replaying 63,796 prompts takes a while.</p>
+    <div class="ib-tablewrap">
+      <table id="vcache-table" data-source="vcache_check" data-row-key="threshold">
+        <thead>
+          <tr>
+            <th class="ib-num" data-field="threshold">Threshold</th>
+            <th class="ib-num" data-field="hit_rate">Hits, ours</th>
+            <th class="ib-num" data-field="published_hit_rate">Hits, published</th>
+            <th class="ib-num" data-field="error_rate">Wrong answers, ours</th>
+            <th class="ib-num" data-field="published_error_rate">Wrong answers, published</th>
+          </tr>
+        </thead>
+        <tbody data-draw="vcache-rows"></tbody>
+      </table>
+    </div>
+    <p class="ib-muted">Here "wrong answers" is a share of all requests, as the paper defines it, not a share of hits.</p>
+  </section>
+
+  <details id="terms">
+    <summary>What the terms mean</summary>
+    <ul>
+      <li><b>Hit</b>: the cache returns a stored answer instead of calling the model.</li>
+      <li><b>Wrong among hits</b>: of the answers served from cache, the share that answered a different question.</li>
+      <li><b>Duplicates caught</b>: of the question pairs that really are the same question, the share the cache would serve.</li>
+      <li><b>Threshold</b>: how similar (0 to 1) a new question must be to a stored one before its answer is reused.</li>
+      <li><b>Embedding</b>: a list of numbers that stands for a question's meaning; similar questions get similar numbers.</li>
+      <li><b>Verifier</b>: a second, small model that reads both questions and says whether one answer fits both.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  window.ib = {
+    pct: (x, d = 1) => (x === null || x === undefined ? '—' : (100 * x).toFixed(d) + '%'),
+    num: (x, d = 2) => (x === null || x === undefined ? '—' : Number(x).toFixed(d)),
+    pts: (x) => (x === null || x === undefined ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(1) + ' pts'),
+    row: (id, where) => {
+      const d = dash.data(id);
+      if (d.status !== 'ok') return { status: d.status, row: null };
+      return { status: 'ok', row: d.data.find(where) ?? null };
+    },
+    settle: (el, status) => { if (status !== 'loading') el.classList.remove('dash-skeleton'); },
+    clustered: (r) => r.data === 'Clustered (like real embeddings)',
+  };
+
+  dash.calc('quora_max_gap', {
+    inputs: ['quora_check'],
+    title: 'Largest Quora gap',
+    description: 'The largest difference, in percentage points, between our Quora numbers and the published ones.',
+    fn: (quoraCheck) => quoraCheck.length ? Math.max(...quoraCheck.map((r) => Math.abs(Number(r.gap_points)))) : null,
+  });
+
+  // A single value from one row, or a dash while it loads or is missing.
+  function cell(name, id, where, field, format) {
+    dash.draw(name, (el) => {
+      const { status, row } = ib.row(id, where);
+      ib.settle(el, status);
+      el.textContent = row && row[field] !== null && row[field] !== undefined ? format(Number(row[field])) : '—';
+    });
+  }
+  cell('search-ms', 'vector_search', ib.clustered, 'median_ms', (x) => x.toFixed(2));
+  cell('lede-ms', 'vector_search', ib.clustered, 'median_ms', (x) => x.toFixed(2));
+  cell('search-pub-ms', 'vector_search', ib.clustered, 'published_median_ms', (x) => x.toFixed(2));
+  cell('search-recall', 'vector_search', ib.clustered, 'recall', (x) => ib.pct(x));
+  cell('search-pub-recall', 'vector_search', ib.clustered, 'published_recall', (x) => ib.pct(x));
+  cell('pick-embed-ms', 'backends', (r) => r.job === 'Embedding' && r.recommended === 'yes', 'median_ms', (x) => x.toFixed(2));
+  cell('pick-verify-ms', 'backends', (r) => r.job === 'Verifier' && r.recommended === 'yes', 'batch_ms', (x) => x.toFixed(1));
+
+  for (const [name, job] of [['pick-embed-name', 'Embedding'], ['pick-verify-name', 'Verifier']]) {
+    dash.draw(name, (el) => {
+      const { status, row } = ib.row('backends', (r) => r.job === job && r.recommended === 'yes');
+      ib.settle(el, status);
+      el.textContent = row ? row.option : status === 'missing' ? 'Not measured yet' : '—';
+    });
+  }
+
+  dash.draw('lede-gap', (el) => {
+    const d = dash.data('quora_max_gap');
+    ib.settle(el, d.status);
+    el.textContent = d.status === 'ok' && d.data !== null ? Number(d.data).toFixed(1) : '—';
+  });
+
+  // Shows a section's "still being measured" line while its data does not exist yet.
+  dash.onData(() => {
+    for (const el of document.querySelectorAll('[data-pending]')) el.hidden = dash.data(el.getAttribute('data-pending')).status !== 'missing';
+  });
+
+  // Table bodies: each cell's text comes straight from its row.
+  function table(name, id, columns, order) {
+    dash.draw(name, (tbody) => {
+      const d = dash.data(id);
+      const rows = d.status === 'ok' ? (order ? [...d.data].sort(order) : d.data) : [];
+      d3.select(tbody).selectAll('tr').data(rows).join('tr').each(function (r) {
+        d3.select(this).selectAll('td').data(columns).join('td')
+          .attr('class', (c) => [c.num ? 'ib-num' : '', c.tone ? c.tone(r) : ''].join(' ').trim())
+          .each(function (c) {
+            const td = d3.select(this);
+            td.text(c.format(r[c.field], r));
+            if (c.tag) { const t = c.tag(r); if (t) td.append('span').attr('class', 'ib-tag').text(t); }
+          });
+      });
+    });
+  }
+
+  table('backends-rows', 'backends', [
+    { field: 'option', format: (v) => v, tag: (r) => (r.recommended === 'yes' ? 'recommended' : r.experimental === 'yes' ? 'experimental' : r.works === 'no' ? 'failed' : '') },
+    { field: 'uses', format: (v, r) => (r.works === 'no' ? (r.error || 'failed') : v) },
+    { field: 'median_ms', num: true, format: (v) => ib.num(v) },
+    { field: 'batch_ms', num: true, format: (v) => ib.num(v, 1) },
+    { field: 'memory_mb', num: true, format: (v) => (v === null ? '—' : String(v)) },
+    { field: 'download_mb', num: true, format: (v) => (v === null ? '—' : String(v)) },
+    { field: 'accuracy', num: true, format: (v) => ib.pct(v) },
+    { field: 'same_calls_as_cpu', num: true, format: (v) => ib.pct(v), tone: (r) => (r.same_calls_as_cpu !== null && r.same_calls_as_cpu < 0.99 ? 'ib-bad' : '') },
+  ], (a, b) => (a.job === b.job ? (a.median_ms ?? 1e9) - (b.median_ms ?? 1e9) : a.job < b.job ? -1 : 1));
+
+  table('search-rows', 'vector_search', [
+    { field: 'data', format: (v) => v },
+    { field: 'median_ms', num: true, format: (v) => ib.num(v, 3) },
+    { field: 'p99_ms', num: true, format: (v) => ib.num(v, 3) },
+    { field: 'recall', num: true, format: (v) => ib.pct(v) },
+    { field: 'build_seconds', num: true, format: (v) => ib.num(v, 0) },
+  ]);
+
+  table('quora-rows', 'quora_check', [
+    { field: 'model', format: (v) => v },
+    { field: 'measure', format: (v) => v },
+    { field: 'measured', num: true, format: (v) => ib.pct(v) },
+    { field: 'published', num: true, format: (v) => ib.pct(v, 0) },
+    { field: 'gap_points', num: true, format: (v) => ib.pts(v), tone: (r) => (Math.abs(r.gap_points) <= 3 ? 'ib-good' : 'ib-bad') },
+  ]);
+
+  table('vcache-rows', 'vcache_check', [
+    { field: 'threshold', num: true, format: (v) => Number(v).toFixed(2) },
+    { field: 'hit_rate', num: true, format: (v) => ib.pct(v) },
+    { field: 'published_hit_rate', num: true, format: (v) => ib.pct(v, 0) },
+    { field: 'error_rate', num: true, format: (v) => ib.pct(v) },
+    { field: 'published_error_rate', num: true, format: (v) => ib.pct(v) },
+  ], (a, b) => b.threshold - a.threshold);
+</script>
+
+<script>
+  dash.draw('sweep-legend', (el) => {
+    const d = dash.data('quora_sweep');
+    const models = d.status === 'ok' ? [...new Set(d.data.map((r) => r.model))] : [];
+    d3.select(el).selectAll('span.ib-key').data(models).join('span').attr('class', 'ib-key').each(function (m, i) {
+      const s = d3.select(this);
+      s.selectAll('*').remove();
+      s.append('span').attr('class', 'ib-swatch').style('background', dash.colors[i % dash.colors.length]);
+      s.append('span').text(m);
+    });
+  });
+
+  dash.draw('sweep-chart', (el) => {
+    const d = dash.data('quora_sweep');
+    if (d.status !== 'ok' || !d.data.length) {
+      el.textContent = d.status === 'missing' ? 'Still being measured.' : d.status === 'error' ? 'This chart could not load its data.' : '—';
+      return;
+    }
+    el.textContent = '';
+    const rows = d.data.map((r) => ({ model: r.model, t: Number(r.threshold), y: Number(r.wrong_among_hits) }));
+    const models = [...new Set(rows.map((r) => r.model))];
+    const width = el.clientWidth || 600;
+    const height = 260;
+    const m = { top: 12, right: 16, bottom: 34, left: 44 };
+    const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.t)).range([m.left, width - m.right]);
+    const y = d3.scaleLinear().domain([0, Math.max(0.05, d3.max(rows, (r) => r.y))]).nice().range([height - m.bottom, m.top]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+      .attr('role', 'img').attr('aria-label', 'Line chart: share of cache hits that are wrong, by similarity threshold, for each embedding model.');
+    svg.append('g').attr('transform', `translate(0,${height - m.bottom})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(width / 90))).tickFormat(d3.format('.2f')))
+      .call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.0%')))
+      .call((g) => g.select('.domain').remove())
+      .call((g) => g.selectAll('.tick line').attr('x2', width - m.left - m.right).style('stroke', 'var(--cds-chart-grid)'));
+    svg.append('text').attr('x', width - m.right).attr('y', height - 4).attr('text-anchor', 'end').style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text('similarity threshold');
+    const line = d3.line().x((r) => x(r.t)).y((r) => y(r.y));
+    models.forEach((model, i) => {
+      const pts = rows.filter((r) => r.model === model).sort((a, b) => a.t - b.t);
+      const color = dash.colors[i % dash.colors.length];
+      svg.append('path').datum(pts).attr('d', line).style('fill', 'none').style('stroke', color).style('stroke-width', 2);
+      svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r.y)).attr('r', 3.5).style('fill', color);
+    });
+    const tip = d3.select(el).append('div').attr('class', 'ib-tip').style('display', 'none');
+    svg.on('pointermove', (event) => {
+      const [px, py] = d3.pointer(event);
+      let best = null;
+      for (const r of rows) { const dd = Math.hypot(x(r.t) - px, y(r.y) - py); if (!best || dd < best.dd) best = { r, dd }; }
+      if (!best || best.dd > 40) { tip.style('display', 'none'); return; }
+      tip.style('display', 'block').text(`${best.r.model} at ${best.r.t.toFixed(2)}: ${(100 * best.r.y).toFixed(1)}% of hits wrong`);
+      const left = Math.min(Math.max(0, x(best.r.t) + 8), width - (tip.node().offsetWidth || 200));
+      tip.style('left', `${left}px`).style('top', `${Math.max(0, y(best.r.y) - 36)}px`);
+    }).on('pointerleave', () => tip.style('display', 'none'));
+  });
+</script>

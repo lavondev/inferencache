@@ -1,0 +1,42 @@
+{
+ "rows": [
+  {
+   "data": "Clustered (like real embeddings)",
+   "vectors": 500000,
+   "dimensions": 384,
+   "median_ms": 0.3416,
+   "p99_ms": 0.6713,
+   "recall": 0.995,
+   "build_seconds": 79.8,
+   "published_median_ms": 0.52,
+   "published_recall": 0.989
+  },
+  {
+   "data": "Uniform random (worst case)",
+   "vectors": 500000,
+   "dimensions": 384,
+   "median_ms": 0.7122,
+   "p99_ms": 0.9562,
+   "recall": 0.015,
+   "build_seconds": 148.8,
+   "published_median_ms": 0.52,
+   "published_recall": 0.989
+  }
+ ],
+ "meta": [
+  {
+   "label": "export-dashboard.ts",
+   "value": "// Turns the benchmark results in results/*.json into the data files the results dashboard shows, one JSON file per\n// dataset, as {rows, meta}. Each file carries this script's own text, so a reader can see how every number was made.\nimport { existsSync, mkdirSync, readFileSync, writeFileSync } from \"node:fs\";\nimport { dirname, join } from \"node:path\";\nimport { fileURLToPath } from \"node:url\";\nimport { detectPlatform } from \"./platform.ts\";\nimport { AUDIT_QQP_AT_080, HNSW_500K, VCACHE_TABLE3_STATIC } from \"./targets.ts\";\n\nconst here = dirname(fileURLToPath(import.meta.url));\nconst RESULTS = join(here, \"..\", \"results\");\nconst OUT = join(RESULTS, \"dashboard\");\nconst ownText = readFileSync(fileURLToPath(import.meta.url), \"utf8\");\nconst info = detectPlatform();\n// Results files from before `compare` existed record only the OS and architecture; all were run on this machine.\nconst MACHINE = `${info.osName} ${info.osVersion}, ${info.cpu}, ${info.cores} cores, ${info.memoryGb} GB`;\n\ntype Json = Record<string, unknown>;\nconst read = (name: string): Json | null => (existsSync(join(RESULTS, name)) ? (JSON.parse(readFileSync(join(RESULTS, name), \"utf8\")) as Json) : null);\nconst round = (x: number, digits = 4): number => Number(x.toFixed(digits));\n\nfunction write(name: string, input: string, machine: string, rows: Json[]): void {\n  mkdirSync(OUT, { recursive: true });\n  const meta = [\n    { label: \"export-dashboard.ts\", value: ownText, type: \"code\", lang: \"typescript\" },\n    { label: \"Input\", value: `packages/bench/results/${input}` },\n    { label: \"Measured on\", value: machine },\n  ];\n  writeFileSync(join(OUT, `${name}.json`), `${JSON.stringify({ rows, meta }, null, 1)}\\n`);\n  console.log(`wrote ${name}.json (${rows.length} rows)`);\n}\n\n// HNSW search speed on 500,000 synthetic vectors.\nconst vectors = read(\"vectors-500k.json\") as unknown as Array<{ options: { shape: string; count: number; dimensions: number }; hnsw: { p50Ms: number; p99Ms: number }; recallAt1: number; buildSeconds: number }> | null;\nif (vectors) {\n  write(\n    \"vector_search\",\n    \"vectors-500k.json\",\n    MACHINE,\n    vectors.map((r) => ({\n      data: r.options.shape === \"clustered\" ? \"Clustered (like real embeddings)\" : \"Uniform random (worst case)\",\n      vectors: r.options.count,\n      dimensions: r.options.dimensions,\n      median_ms: round(r.hnsw.p50Ms),\n      p99_ms: round(r.hnsw.p99Ms),\n      recall: round(r.recallAt1),\n      build_seconds: round(r.buildSeconds, 1),\n      published_median_ms: HNSW_500K.p50Ms,\n      published_recall: HNSW_500K.recall,\n    })),\n  );\n}\n\n// The audit's Quora numbers at threshold 0.80, and the full threshold sweep for the chart.\nconst qqp = read(\"qqp.json\") as { results: Record<string, { model: string; sweep: Array<{ threshold: number; hitRate: number; wrongAmongHits: number; duplicatesCaught: number }> }> } | null;\nif (qqp) {\n  const names: Record<string, string> = { minilm: \"all-MiniLM-L6-v2\", bge: \"bge-small-en-v1.5\" };\n  const at080 = Object.entries(qqp.results).flatMap(([id, r]) => {\n    const m = r.sweep.find((s) => s.threshold === 0.8);\n    const pub = AUDIT_QQP_AT_080[id];\n    if (!m || !pub) return [];\n    return [\n      { model: names[id] ?? id, measure: \"Hits\", measured: round(m.hitRate), published: pub.hitRate, gap_points: round(100 * (m.hitRate - pub.hitRate), 1) },\n      { model: names[id] ?? id, measure: \"Wrong among hits\", measured: round(m.wrongAmongHits), published: pub.wrongAmongHits, gap_points: round(100 * (m.wrongAmongHits - pub.wrongAmongHits), 1) },\n      { model: names[id] ?? id, measure: \"Duplicates caught\", measured: round(m.duplicatesCaught), published: pub.duplicatesCaught, gap_points: round(100 * (m.duplicatesCaught - pub.duplicatesCaught), 1) },\n    ];\n  });\n  write(\"quora_check\", \"qqp.json\", MACHINE, at080);\n  write(\n    \"quora_sweep\",\n    \"qqp.json\",\n    MACHINE,\n    Object.entries(qqp.results).flatMap(([id, r]) =>\n      r.sweep.map((s) => ({ model: names[id] ?? id, threshold: s.threshold, hit_rate: round(s.hitRate), wrong_among_hits: round(s.wrongAmongHits), duplicates_caught: round(s.duplicatesCaught) })),\n    ),\n  );\n}\n\n// vCache Table 3's static-threshold rows.\nconst vcache = read(\"vcache-static-63796.json\") as { results: Array<{ threshold: number; hitRate: number; errorRate: number; indexRecall: { checked: number; agreed: number } }> } | null;\nif (vcache) {\n  write(\n    \"vcache_check\",\n    \"vcache-static-63796.json\",\n    MACHINE,\n    vcache.results.map((r) => {\n      const pub = VCACHE_TABLE3_STATIC.find((p) => p.threshold === r.threshold)!;\n      return {\n        threshold: r.threshold,\n        hit_rate: round(r.hitRate),\n        published_hit_rate: pub.hitRate,\n        hit_gap_points: round(100 * (r.hitRate - pub.hitRate), 1),\n        error_rate: round(r.errorRate),\n        published_error_rate: pub.errorRate,\n        error_gap_points: round(100 * (r.errorRate - pub.errorRate), 1),\n        index_checks: r.indexRecall.checked,\n        index_agreed: r.indexRecall.agreed,\n      };\n    }),\n  );\n}\n\n// Every way to run the models on this machine, from `bench compare`.\nfor (const name of [\"compare-darwin-arm64.json\"]) {\n  const c = read(name) as {\n    platform: { osName: string; osVersion: string; cpu: string; cores: number; memoryGb: number };\n    embed: Array<Json>;\n    verify: Array<Json>;\n    recommended: { embed: string | null; verify: string | null };\n  } | null;\n  if (!c) continue;\n  const p = c.platform;\n  const machine = `${p.osName} ${p.osVersion}, ${p.cpu}, ${p.cores} cores, ${p.memoryGb} GB`;\n  const rows = [...c.embed, ...c.verify].map((r) => {\n    const run = r[\"run\"] as { ok: boolean; error?: string; single?: { p50Ms: number; p95Ms: number }; batch?: { meanMs: number }; rssAddedMb?: number; loadMs?: number };\n    const spec = r[\"spec\"] as { kind: string; precision: string; backend: string };\n    const label = r[\"label\"] as string;\n    return {\n      job: spec.kind === \"embed\" ? \"Embedding\" : \"Verifier\",\n      option: label,\n      uses: r[\"hardware\"],\n      precision: spec.precision,\n      backend: spec.backend,\n      works: run.ok ? \"yes\" : \"no\",\n      median_ms: run.single ? round(run.single.p50Ms, 2) : null,\n      p95_ms: run.single ? round(run.single.p95Ms, 2) : null,\n      batch_ms: run.batch ? round(run.batch.meanMs, 1) : null,\n      load_ms: run.loadMs ? Math.round(run.loadMs) : null,\n      memory_mb: run.rssAddedMb !== undefined ? Math.round(run.rssAddedMb) : null,\n      download_mb: Math.round(r[\"downloadMb\"] as number),\n      accuracy: r[\"accuracy\"] === null ? null : round(r[\"accuracy\"] as number),\n      same_calls_as_cpu: r[\"agreement\"] === null ? null : round(r[\"agreement\"] as number),\n      experimental: r[\"experimental\"] ? \"yes\" : \"no\",\n      recommended: label === c.recommended.embed || label === c.recommended.verify ? \"yes\" : \"no\",\n      error: run.error ?? null,\n    };\n  });\n  write(\"backends\", name, machine, rows);\n}\n",
+   "type": "code",
+   "lang": "typescript"
+  },
+  {
+   "label": "Input",
+   "value": "packages/bench/results/vectors-500k.json"
+  },
+  {
+   "label": "Measured on",
+   "value": "macOS 26.2, Apple M3 Pro, 12 cores, 18 GB"
+  }
+ ]
+}

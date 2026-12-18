@@ -1,0 +1,76 @@
+[
+  {
+    "options": {
+      "count": 500000,
+      "dimensions": 384,
+      "queries": 1000,
+      "shape": "clustered",
+      "quantization": "f32",
+      "connectivity": 16,
+      "expansionAdd": 128,
+      "expansionSearch": 64,
+      "seed": 7
+    },
+    "buildSeconds": 79.771082416,
+    "hnsw": {
+      "n": 1000,
+      "meanMs": 0.36910303499989094,
+      "p50Ms": 0.3416250000009313,
+      "p95Ms": 0.5594580000033602,
+      "p99Ms": 0.6713339999987511
+    },
+    "exactOneThread": {
+      "n": 200,
+      "meanMs": 95.4973896100004,
+      "p50Ms": 93.93374999999651,
+      "p95Ms": 98.74420899999677,
+      "p99Ms": 132.00858300000255
+    },
+    "exactAllThreads": {
+      "n": 200,
+      "meanMs": 42.328080614999635,
+      "p50Ms": 42.1169169999921,
+      "p95Ms": 42.8471669999999,
+      "p99Ms": 45.653625000006286
+    },
+    "recallAt1": 0.995,
+    "speedup": 274.961580679811
+  },
+  {
+    "options": {
+      "count": 500000,
+      "dimensions": 384,
+      "queries": 1000,
+      "shape": "uniform",
+      "quantization": "f32",
+      "connectivity": 16,
+      "expansionAdd": 128,
+      "expansionSearch": 64,
+      "seed": 7
+    },
+    "buildSeconds": 148.83265516600002,
+    "hnsw": {
+      "n": 1000,
+      "meanMs": 0.7256170009978814,
+      "p50Ms": 0.7122499999823049,
+      "p95Ms": 0.8874169999617152,
+      "p99Ms": 0.9562080000177957
+    },
+    "exactOneThread": {
+      "n": 200,
+      "meanMs": 93.47757522499916,
+      "p50Ms": 92.77679199998965,
+      "p95Ms": 94.16916699998546,
+      "p99Ms": 95.16579199995613
+    },
+    "exactAllThreads": {
+      "n": 200,
+      "meanMs": 37.957124184998975,
+      "p50Ms": 38.3483750000014,
+      "p95Ms": 38.9821660000016,
+      "p99Ms": 39.4252919999999
+    },
+    "recallAt1": 0.015,
+    "speedup": 130.25874622996784
+  }
+]

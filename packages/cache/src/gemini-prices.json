@@ -1,0 +1,312 @@
+{
+  "version": "2026-12-10",
+  "currency": "USD",
+  "unit": "per million tokens",
+  "models": [
+    {
+      "id": "gemini-4-carbon",
+      "provider": "google",
+      "name": "Gemini 4 Carbon",
+      "tier": "top",
+      "minCacheable": 4096,
+      "successor": null,
+      "smaller": "gemini-4-neon",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 4,
+            "input:text:read:-": 0.2,
+            "output:text:none:-": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-neon",
+      "provider": "google",
+      "name": "Gemini 4 Neon",
+      "tier": "mid",
+      "minCacheable": 4096,
+      "successor": null,
+      "smaller": "gemini-4-hydrogen",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 3,
+            "input:text:read:-": 0.15,
+            "output:text:none:-": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "provider": "google",
+      "name": "Gemini 4 Hydrogen",
+      "tier": "small",
+      "minCacheable": 4096,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 1.5,
+            "input:text:read:-": 0.075,
+            "output:text:none:-": 7.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "provider": "google",
+      "name": "Gemini 3.8 Flash",
+      "tier": "small",
+      "minCacheable": 2048,
+      "successor": "gemini-4-hydrogen",
+      "smaller": "gemini-3.5-flash-lite",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 0.75,
+            "input:text:read:-": 0.075,
+            "output:text:none:-": 3.75
+          }
+        },
+        {
+          "effectiveFrom": "2027-01-01",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 1.5,
+            "input:text:read:-": 0.15,
+            "output:text:none:-": 7.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-3.7-flash",
+      "provider": "google",
+      "name": "Gemini 3.7 Flash",
+      "tier": "small",
+      "minCacheable": 2048,
+      "successor": "gemini-3.8-flash",
+      "smaller": "gemini-3.5-flash-lite",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 0.75,
+            "input:text:read:-": 0.075,
+            "output:text:none:-": 3.75
+          }
+        },
+        {
+          "effectiveFrom": "2027-01-01",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 1.5,
+            "input:text:read:-": 0.15,
+            "output:text:none:-": 7.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-3.6-flash",
+      "provider": "google",
+      "name": "Gemini 3.6 Flash",
+      "tier": "small",
+      "minCacheable": 2048,
+      "successor": "gemini-3.8-flash",
+      "smaller": "gemini-3.5-flash-lite",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 0.75,
+            "input:text:read:-": 0.075,
+            "output:text:none:-": 3.75
+          }
+        },
+        {
+          "effectiveFrom": "2027-01-01",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 1.5,
+            "input:text:read:-": 0.15,
+            "output:text:none:-": 7.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-3.5-flash",
+      "provider": "google",
+      "name": "Gemini 3.5 Flash",
+      "tier": "small",
+      "minCacheable": 2048,
+      "successor": "gemini-3.8-flash",
+      "smaller": "gemini-3.5-flash-lite",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 1.5,
+            "input:text:read:-": 0.15,
+            "output:text:none:-": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "name": "Gemini 3.5 Flash-Lite",
+      "tier": "small",
+      "minCacheable": 2048,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 0.3,
+            "input:text:read:-": 0.03,
+            "output:text:none:-": 2.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-3.1-pro",
+      "provider": "google",
+      "name": "Gemini 3.1 Pro",
+      "tier": "top",
+      "minCacheable": 2048,
+      "successor": "gemini-4-neon",
+      "smaller": "gemini-3.8-flash",
+      "note": "Prices are for prompts up to 200K tokens; longer prompts cost 2x input / 1.5x output.",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.2,
+            "output:text:none:-": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-3-pro",
+      "provider": "google",
+      "name": "Gemini 3 Pro",
+      "tier": "top",
+      "minCacheable": 2048,
+      "successor": "gemini-3.1-pro",
+      "smaller": "gemini-3.8-flash",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.2,
+            "output:text:none:-": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-2.5-pro",
+      "provider": "google",
+      "name": "Gemini 2.5 Pro",
+      "tier": "top",
+      "minCacheable": 2048,
+      "successor": "gemini-3.1-pro",
+      "smaller": "gemini-2.5-flash",
+      "note": "Prices are for prompts up to 200K tokens; longer prompts cost 2x input / 1.5x output.",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 1.25,
+            "input:text:read:-": 0.125,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-2.5-flash",
+      "provider": "google",
+      "name": "Gemini 2.5 Flash",
+      "tier": "small",
+      "minCacheable": 2048,
+      "successor": "gemini-3.8-flash",
+      "smaller": "gemini-2.5-flash-lite",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 0.3,
+            "input:text:read:-": 0.03,
+            "output:text:none:-": 2.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gemini-2.5-flash-lite",
+      "provider": "google",
+      "name": "Gemini 2.5 Flash-Lite",
+      "tier": "small",
+      "minCacheable": 2048,
+      "successor": "gemini-3.5-flash-lite",
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
+          "checkedOn": "2026-12-10",
+          "perMTok": {
+            "input:text:none:-": 0.1,
+            "input:text:read:-": 0.01,
+            "output:text:none:-": 0.4
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+name: Release & Publish Package
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release version tag (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions: {}
+
+jobs:
+  # The Docker image ran only the shadow recorder, which isn't released yet, so releases publish to npm only.
+  npm:
+    name: Publish @inferencache/cache to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: "https://registry.npmjs.org"
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck -w @inferencache/cache
+      - run: npm test -w @inferencache/cache
+
+      - name: Publish to npm (when NPM_TOKEN secret is set)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::notice::NPM_TOKEN secret is not configured; skipping npm publish. Add NPM_TOKEN in repo Settings → Secrets → Actions to publish @inferencache/cache automatically."
+            exit 0
+          fi
+          # A version published by hand (npm publish from a laptop) is left alone instead of failing the release.
+          version=$(node -p "require('./packages/cache/package.json').version")
+          if npm view "@inferencache/cache@$version" version > /dev/null 2>&1; then
+            echo "::notice::@inferencache/cache@$version is already on npm; skipping npm publish."
+            exit 0
+          fi
+          npm publish -w @inferencache/cache --access public

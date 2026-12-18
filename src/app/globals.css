@@ -1,0 +1,479 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Inferencache × Fleet-Inspired Dual-Theme Design System
+ * Deep warm obsidian dark default (#0c0c0b) + warm editorial paper light (#f6f6f3).
+ * Instrument Sans display + Geist Mono telemetry, 1px hairline bento seams,
+ * and disciplined semantic signal accents.
+ */
+:root,
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Core Fleet-inspired surface & ink tokens */
+  --paper: #0c0c0b;
+  --card: #161615;
+  --ink: #efefea;
+  --muted: rgba(239, 239, 234, 0.62);
+  --faint: rgba(239, 239, 234, 0.40);
+  --rule: rgba(239, 239, 234, 0.11);
+  --wash: rgba(239, 239, 234, 0.055);
+
+  /* Brand & diagnostic lane accents */
+  --accent: #eb6a63;
+  --accent-hover: #f27c76;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(235, 106, 99, 0.14);
+  --accent-border: rgba(235, 106, 99, 0.34);
+
+  /* The palette is black, white, electric blue and coral. Coral means waste and stays rare;
+     blue marks spend, the picked item and healthy figures. Lanes resolve to those. */
+  --signal: #5cb6ff;
+  --signal-text: #5cb6ff;
+  --signal-soft: rgba(92, 182, 255, 0.14);
+  --signal-border: rgba(92, 182, 255, 0.34);
+
+  --lane-ttl: #eb6a63;
+  --lane-mcp: #5cb6ff;
+  --lane-bloat: #a9d6ff;
+  --lane-route: #5cb6ff;
+  --lane-sky: #5cb6ff;
+
+  /* Compatibility aliases for /docs, /benchmarks & shared UI */
+  --bg: var(--paper);
+  --bg-elevated: #121211;
+  --slate-bg: var(--card);
+  --slate-top: #1a1a18;
+  --surface: var(--card);
+  --surface-top: #1b1b19;
+  --surface-2: #1f1f1d;
+  --surface-hover: #242422;
+  --surface-active: #2b2b28;
+  --code-bg: #111110;
+  --tooltip-bg: #1c1c1a;
+  --tooltip-ink: #efefea;
+  --tooltip-ink-2: rgba(239, 239, 234, 0.78);
+  --tooltip-muted: rgba(239, 239, 234, 0.48);
+  --tooltip-border: rgba(239, 239, 234, 0.14);
+  --tooltip-alert: #f07670;
+
+  --border: var(--rule);
+  --border-strong: rgba(239, 239, 234, 0.16);
+  --border-active: rgba(239, 239, 234, 0.28);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --specular-lift: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  --shadow-lift: 0 16px 36px -14px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.32);
+  --shadow-panel: 0 18px 42px -18px rgba(0, 0, 0, 0.52), 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 12px 28px -14px rgba(0, 0, 0, 0.44), 0 1px 2px rgba(0, 0, 0, 0.24);
+
+  --ink-2: var(--muted);
+  --ink-3: var(--faint);
+  --ink-4: rgba(239, 239, 234, 0.28);
+
+  --cta-bg: var(--ink);
+  --cta-fg: var(--paper);
+  --cta-hover: #deded7;
+  --shadow-cta: 0 1px 2px rgba(0, 0, 0, 0.24);
+
+  --chart-grid: rgba(239, 239, 234, 0.06);
+  --chart-curve-1: rgba(239, 239, 234, 0.78);
+  --chart-fill-1-top: rgba(239, 239, 234, 0.22);
+  --chart-fill-1-bot: rgba(239, 239, 234, 0.01);
+  --chart-curve-2: rgba(239, 239, 234, 0.42);
+  --chart-fill-2-top: rgba(239, 239, 234, 0.12);
+  --chart-fill-2-bot: rgba(239, 239, 234, 0.0);
+  --chart-axis: rgba(239, 239, 234, 0.45);
+
+  --sig-ok: #5cb6ff;
+  --sig-ok-bg: rgba(92, 182, 255, 0.11);
+  --sig-ok-border: rgba(92, 182, 255, 0.28);
+  --sig-alert: #eb6a63;
+  --sig-alert-bg: rgba(235, 106, 99, 0.12);
+  --sig-alert-border: rgba(235, 106, 99, 0.30);
+  --sig-warn: #f3928d;
+  --sig-warn-bg: rgba(243, 146, 141, 0.12);
+  --sig-warn-border: rgba(243, 146, 141, 0.30);
+
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-theme="light"],
+.light {
+  color-scheme: light;
+
+  --paper: #f6f6f3;
+  --card: #ffffff;
+  --ink: #141413;
+  --muted: rgba(20, 20, 19, 0.62);
+  --faint: rgba(20, 20, 19, 0.44);
+  --rule: rgba(20, 20, 19, 0.10);
+  --wash: rgba(20, 20, 19, 0.045);
+
+  --accent: #cf4a43;
+  --accent-hover: #b83c35;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(207, 74, 67, 0.10);
+  --accent-border: rgba(207, 74, 67, 0.28);
+
+  --signal: #1f6fe0;
+  --signal-text: #1a63c9;
+  --signal-soft: rgba(31, 111, 224, 0.1);
+  --signal-border: rgba(31, 111, 224, 0.28);
+
+  --lane-ttl: #cf4a43;
+  --lane-mcp: #1f6fe0;
+  --lane-bloat: #6fa4e8;
+  --lane-route: #1a63c9;
+  --lane-sky: #1f6fe0;
+
+  --bg: var(--paper);
+  --bg-elevated: #fbfbf9;
+  --slate-bg: var(--card);
+  --slate-top: #ffffff;
+  --surface: var(--card);
+  --surface-top: #ffffff;
+  --surface-2: #eeeeea;
+  --surface-hover: #e8e8e3;
+  --surface-active: #e0e0da;
+  --code-bg: #f1f1ed;
+  --tooltip-bg: #141413;
+  --tooltip-ink: #f6f6f3;
+  --tooltip-ink-2: rgba(246, 246, 243, 0.78);
+  --tooltip-muted: rgba(246, 246, 243, 0.50);
+  --tooltip-border: rgba(246, 246, 243, 0.14);
+  --tooltip-alert: #f07670;
+
+  --border: var(--rule);
+  --border-strong: rgba(20, 20, 19, 0.16);
+  --border-active: rgba(20, 20, 19, 0.28);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --specular-lift: inset 0 1px 0 rgba(255, 255, 255, 1);
+
+  --shadow-lift: 0 16px 36px -14px rgba(20, 20, 19, 0.10), 0 2px 6px rgba(20, 20, 19, 0.05);
+  --shadow-panel: 0 14px 32px -16px rgba(20, 20, 19, 0.08), 0 1px 2px rgba(20, 20, 19, 0.04);
+  --shadow-card: 0 10px 22px -12px rgba(20, 20, 19, 0.07), 0 1px 2px rgba(20, 20, 19, 0.03);
+
+  --ink-2: var(--muted);
+  --ink-3: var(--faint);
+  --ink-4: rgba(20, 20, 19, 0.28);
+
+  --cta-bg: var(--ink);
+  --cta-fg: var(--paper);
+  --cta-hover: #292927;
+  --shadow-cta: 0 1px 2px rgba(20, 20, 19, 0.12);
+
+  --chart-grid: rgba(20, 20, 19, 0.06);
+  --chart-curve-1: rgba(20, 20, 19, 0.74);
+  --chart-fill-1-top: rgba(20, 20, 19, 0.16);
+  --chart-fill-1-bot: rgba(20, 20, 19, 0.01);
+  --chart-curve-2: rgba(20, 20, 19, 0.36);
+  --chart-fill-2-top: rgba(20, 20, 19, 0.09);
+  --chart-fill-2-bot: rgba(20, 20, 19, 0.0);
+  --chart-axis: rgba(20, 20, 19, 0.45);
+
+  --sig-ok: #1a63c9;
+  --sig-ok-bg: rgba(31, 111, 224, 0.09);
+  --sig-ok-border: rgba(31, 111, 224, 0.26);
+  --sig-alert: #cf4a43;
+  --sig-alert-bg: rgba(207, 74, 67, 0.09);
+  --sig-alert-border: rgba(207, 74, 67, 0.26);
+  --sig-warn: #b4534c;
+  --sig-warn-bg: rgba(180, 83, 76, 0.09);
+  --sig-warn-border: rgba(180, 83, 76, 0.26);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-wash: var(--wash);
+
+  --color-signal: var(--signal);
+  --color-signal-text: var(--signal-text);
+  --color-signal-soft: var(--signal-soft);
+  --color-signal-border: var(--signal-border);
+  --color-lane-ttl: var(--lane-ttl);
+  --color-lane-mcp: var(--lane-mcp);
+  --color-lane-bloat: var(--lane-bloat);
+  --color-lane-route: var(--lane-route);
+  --color-lane-sky: var(--lane-sky);
+
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-code-bg: var(--code-bg);
+  --color-tooltip-bg: var(--tooltip-bg);
+  --color-tooltip-ink: var(--tooltip-ink);
+  --color-tooltip-ink-2: var(--tooltip-ink-2);
+  --color-tooltip-muted: var(--tooltip-muted);
+  --color-tooltip-border: var(--tooltip-border);
+  --color-tooltip-alert: var(--tooltip-alert);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-line-active: var(--border-active);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-cta-bg: var(--cta-bg);
+  --color-cta-fg: var(--cta-fg);
+  --color-cta-hover: var(--cta-hover);
+  --color-sig-ok: var(--sig-ok);
+  --color-sig-ok-bg: var(--sig-ok-bg);
+  --color-sig-ok-border: var(--sig-ok-border);
+  --color-sig-alert: var(--sig-alert);
+  --color-sig-alert-bg: var(--sig-alert-bg);
+  --color-sig-alert-border: var(--sig-alert-border);
+  --color-sig-warn: var(--sig-warn);
+  --color-sig-warn-bg: var(--sig-warn-bg);
+  --color-sig-warn-border: var(--sig-warn-border);
+
+  --font-sans: var(--font-instrument);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+/*
+ * On a laptop or larger, the landing page reads one screen at a time: the hero fills the first screen under the 4rem
+ * header, and every block after it is at least one screen tall, with its content centered, so a scroll can land on it
+ * whole. Short or narrow windows, phones included, keep the normal flow.
+ */
+@media (min-width: 1024px) and (min-height: 640px) {
+  html {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 4rem;
+  }
+  .ic-screen {
+    min-height: calc(100svh - 4rem);
+    padding-block: 1.25rem;
+    scroll-snap-align: start;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-instrument), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.625;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 26%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+code,
+pre,
+.font-mono {
+  font-variant-numeric: slashed-zero tabular-nums;
+  font-feature-settings: "zero" 1;
+}
+
+@layer components {
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 150ms var(--ease), transform 140ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+  }
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--rule);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 150ms var(--ease), transform 140ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-quiet:hover {
+      background: var(--wash);
+    }
+  }
+  .btn-quiet:active {
+    transform: scale(0.98);
+  }
+
+  /* Fleet-inspired 1px hairline-seamed bento container */
+  .ic-bento-frame {
+    overflow: hidden;
+    border-radius: 24px;
+    background-color: var(--rule);
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  /* Floating nested mockup panel inside bento cells */
+  .ic-mockup {
+    border-radius: 18px;
+    background-color: var(--card);
+    box-shadow: 0 0 0 1px var(--rule), 0 14px 32px -20px rgba(0, 0, 0, 0.42);
+  }
+
+  .ic-lifted,
+  .ic-slate,
+  .ic-panel,
+  .ic-card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+  }
+
+  .ic-well {
+    background: var(--code-bg);
+    border: 1px solid var(--rule);
+  }
+}
+
+/* Range slider — Fleet minimal pill thumb */
+.ic-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--rule);
+  cursor: pointer;
+}
+.ic-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid var(--paper);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 140ms var(--ease);
+}
+.ic-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+.ic-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid var(--paper);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 140ms var(--ease);
+}
+
+@keyframes softFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.soft-swap {
+  animation: softFadeIn 180ms var(--ease) both;
+}
+
+@keyframes menuDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.menu-drop-in {
+  animation: menuDropIn 150ms var(--ease) both;
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ic-chip-in {
+  animation: chipIn 220ms var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The theme switch spreads the new theme from the button, so the default cross-fade stays off. */
+html[data-theme-reveal]::view-transition-old(root),
+html[data-theme-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

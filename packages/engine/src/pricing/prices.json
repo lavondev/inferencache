@@ -1,0 +1,1233 @@
+{
+  "version": "2026-12-17",
+  "currency": "USD",
+  "unit": "per million tokens",
+  "tiers": {
+    "anthropic": {
+      "multipliers": {
+        "standard": 1,
+        "batch": 0.5
+      },
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "checkedOn": "2026-11-30",
+      "note": "The Batch API takes 50% off input and output, and the discount stacks with cache prices. Priority, flex and other tiers have no public price in this table, so their usage is unpriced."
+    },
+    "openai": {
+      "multipliers": {
+        "standard": 1,
+        "batch": 0.5
+      },
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "checkedOn": "2026-12-17",
+      "note": "The Batch API takes 50% off input and output. Flex, priority and scale tiers aren't in this table, so their usage is unpriced."
+    }
+  },
+  "models": [
+    {
+      "id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "name": "Claude Fable 5.2",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": null,
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 8,
+            "input:text:read:-": 0.2,
+            "input:text:write:5m": 10,
+            "input:text:write:1h": 16,
+            "output:text:none:-": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-mythos-5-2",
+      "provider": "anthropic",
+      "name": "Claude Mythos 5.2",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": null,
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 8,
+            "input:text:read:-": 0.2,
+            "input:text:write:5m": 10,
+            "input:text:write:1h": 16,
+            "output:text:none:-": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-fable-5-1",
+      "provider": "anthropic",
+      "name": "Claude Fable 5.1",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": "claude-fable-5-2",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 10,
+            "input:text:read:-": 0.25,
+            "input:text:write:5m": 12.5,
+            "input:text:write:1h": 20,
+            "output:text:none:-": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-mythos-5-1",
+      "provider": "anthropic",
+      "name": "Claude Mythos 5.1",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": "claude-mythos-5-2",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 10,
+            "input:text:read:-": 0.25,
+            "input:text:write:5m": 12.5,
+            "input:text:write:1h": 20,
+            "output:text:none:-": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-fable-5",
+      "provider": "anthropic",
+      "name": "Claude Fable 5",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": "claude-fable-5-2",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 10,
+            "input:text:read:-": 1,
+            "input:text:write:5m": 12.5,
+            "input:text:write:1h": 20,
+            "output:text:none:-": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-mythos-5",
+      "provider": "anthropic",
+      "name": "Claude Mythos 5",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": "claude-mythos-5-2",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 10,
+            "input:text:read:-": 1,
+            "input:text:write:5m": 12.5,
+            "input:text:write:1h": 20,
+            "output:text:none:-": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "anthropic",
+      "name": "Claude Opus 5.5",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": null,
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 4,
+            "input:text:read:-": 0.2,
+            "input:text:write:5m": 5,
+            "input:text:write:1h": 8,
+            "output:text:none:-": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-5",
+      "provider": "anthropic",
+      "name": "Claude Opus 5",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": "claude-opus-5-5",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 5,
+            "input:text:read:-": 0.5,
+            "input:text:write:5m": 6.25,
+            "input:text:write:1h": 10,
+            "output:text:none:-": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-4-8",
+      "provider": "anthropic",
+      "name": "Claude Opus 4.8",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 1024,
+      "successor": "claude-opus-5-5",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 5,
+            "input:text:read:-": 0.5,
+            "input:text:write:5m": 6.25,
+            "input:text:write:1h": 10,
+            "output:text:none:-": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-4-7",
+      "provider": "anthropic",
+      "name": "Claude Opus 4.7",
+      "tier": "top",
+      "tokenizer": "claude-current",
+      "minCacheable": 2048,
+      "successor": "claude-opus-5-5",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 5,
+            "input:text:read:-": 0.5,
+            "input:text:write:5m": 6.25,
+            "input:text:write:1h": 10,
+            "output:text:none:-": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-4-6",
+      "provider": "anthropic",
+      "name": "Claude Opus 4.6",
+      "tier": "top",
+      "tokenizer": "claude-legacy",
+      "minCacheable": 4096,
+      "successor": "claude-opus-5-5",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 5,
+            "input:text:read:-": 0.5,
+            "input:text:write:5m": 6.25,
+            "input:text:write:1h": 10,
+            "output:text:none:-": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-4-5",
+      "provider": "anthropic",
+      "name": "Claude Opus 4.5",
+      "tier": "top",
+      "tokenizer": "claude-legacy",
+      "minCacheable": 4096,
+      "successor": "claude-opus-5-5",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 5,
+            "input:text:read:-": 0.5,
+            "input:text:write:5m": 6.25,
+            "input:text:write:1h": 10,
+            "output:text:none:-": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-4-1",
+      "provider": "anthropic",
+      "name": "Claude Opus 4.1",
+      "tier": "top",
+      "tokenizer": "claude-legacy",
+      "minCacheable": 1024,
+      "successor": "claude-opus-5-5",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 15,
+            "input:text:read:-": 1.5,
+            "input:text:write:5m": 18.75,
+            "input:text:write:1h": 30,
+            "output:text:none:-": 75
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-opus-4",
+      "provider": "anthropic",
+      "name": "Claude Opus 4",
+      "tier": "top",
+      "tokenizer": "claude-legacy",
+      "minCacheable": 1024,
+      "successor": "claude-opus-5-5",
+      "smaller": "claude-sonnet-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 15,
+            "input:text:read:-": 1.5,
+            "input:text:write:5m": 18.75,
+            "input:text:write:1h": 30,
+            "output:text:none:-": 75
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "name": "Claude Sonnet 5.5",
+      "tier": "mid",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": null,
+      "smaller": "claude-haiku-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.1,
+            "input:text:write:5m": 2.5,
+            "input:text:write:1h": 4,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-sonnet-5",
+      "provider": "anthropic",
+      "name": "Claude Sonnet 5",
+      "tier": "mid",
+      "tokenizer": "claude-current",
+      "minCacheable": 1024,
+      "successor": "claude-sonnet-5-5",
+      "smaller": "claude-haiku-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.2,
+            "input:text:write:5m": 2.5,
+            "input:text:write:1h": 4,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-sonnet-4-6",
+      "provider": "anthropic",
+      "name": "Claude Sonnet 4.6",
+      "tier": "mid",
+      "tokenizer": "claude-legacy",
+      "minCacheable": 1024,
+      "successor": "claude-sonnet-5-5",
+      "smaller": "claude-haiku-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 3,
+            "input:text:read:-": 0.3,
+            "input:text:write:5m": 3.75,
+            "input:text:write:1h": 6,
+            "output:text:none:-": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-sonnet-4-5",
+      "provider": "anthropic",
+      "name": "Claude Sonnet 4.5",
+      "tier": "mid",
+      "tokenizer": "claude-legacy",
+      "minCacheable": 1024,
+      "successor": "claude-sonnet-5-5",
+      "smaller": "claude-haiku-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 3,
+            "input:text:read:-": 0.3,
+            "input:text:write:5m": 3.75,
+            "input:text:write:1h": 6,
+            "output:text:none:-": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-sonnet-4",
+      "provider": "anthropic",
+      "name": "Claude Sonnet 4",
+      "tier": "mid",
+      "tokenizer": "claude-legacy",
+      "minCacheable": 1024,
+      "successor": "claude-sonnet-5-5",
+      "smaller": "claude-haiku-5-5",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 3,
+            "input:text:read:-": 0.3,
+            "input:text:write:5m": 3.75,
+            "input:text:write:1h": 6,
+            "output:text:none:-": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "name": "Claude Haiku 5.5",
+      "tier": "small",
+      "tokenizer": "claude-current",
+      "minCacheable": 512,
+      "successor": null,
+      "smaller": null,
+      "note": "Prices are for prompts up to 100K tokens; longer prompts cost 5x. The usage export can't show prompt length below 200K.",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.1,
+            "input:text:read:-": 0.01,
+            "input:text:write:5m": 0.125,
+            "input:text:write:1h": 0.2,
+            "output:text:none:-": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "provider": "anthropic",
+      "name": "Claude Haiku 4.5",
+      "tier": "small",
+      "tokenizer": "claude-legacy",
+      "minCacheable": 4096,
+      "successor": "claude-haiku-5-5",
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 1,
+            "input:text:read:-": 0.1,
+            "input:text:write:5m": 1.25,
+            "input:text:write:1h": 2,
+            "output:text:none:-": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "provider": "openai",
+      "name": "GPT-6.3 Astra",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-12-17",
+          "perMTok": {
+            "input:text:none:-": 8,
+            "input:text:read:-": 0.4,
+            "output:text:none:-": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "provider": "openai",
+      "name": "GPT-6.2 Astra",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 8,
+            "input:text:read:-": 0.4,
+            "output:text:none:-": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "openai",
+      "name": "GPT-6.2 Sol",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.1,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-astra",
+      "provider": "openai",
+      "name": "GPT-6 Astra",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 10,
+            "input:text:read:-": 1,
+            "output:text:none:-": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-6.1-sol",
+      "provider": "openai",
+      "name": "GPT-6.1 Sol",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.1,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "provider": "openai",
+      "name": "GPT-6.1 Terra",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 1,
+            "input:text:read:-": 0.05,
+            "output:text:none:-": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-luna",
+      "provider": "openai",
+      "name": "GPT-6 Luna",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.1,
+            "input:text:read:-": 0.01,
+            "output:text:none:-": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-sol",
+      "provider": "openai",
+      "name": "GPT-6 Sol",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.2,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "provider": "openai",
+      "name": "GPT-5.6 Sol",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-12-17",
+          "perMTok": {
+            "input:text:none:-": 5,
+            "input:text:read:-": 0.5,
+            "output:text:none:-": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "provider": "openai",
+      "name": "GPT-5.6 Terra",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.2,
+            "output:text:none:-": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.6-luna",
+      "provider": "openai",
+      "name": "GPT-5.6 Luna",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.2,
+            "input:text:read:-": 0.02,
+            "output:text:none:-": 1.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.5",
+      "provider": "openai",
+      "name": "GPT-5.5",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 5,
+            "input:text:read:-": 0.5,
+            "output:text:none:-": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.5-pro",
+      "provider": "openai",
+      "name": "GPT-5.5 Pro",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 30,
+            "output:text:none:-": 180
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.4",
+      "provider": "openai",
+      "name": "GPT-5.4",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": "gpt-5.4-mini",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2.5,
+            "input:text:read:-": 0.25,
+            "output:text:none:-": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.4-pro",
+      "provider": "openai",
+      "name": "GPT-5.4 Pro",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 30,
+            "output:text:none:-": 180
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "provider": "openai",
+      "name": "GPT-5.4 Mini",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": "gpt-5.4-nano",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.75,
+            "input:text:read:-": 0.075,
+            "output:text:none:-": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.4-nano",
+      "provider": "openai",
+      "name": "GPT-5.4 Nano",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.2,
+            "input:text:read:-": 0.02,
+            "output:text:none:-": 1.25
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.3-codex",
+      "provider": "openai",
+      "name": "GPT-5.3 Codex",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 1.75,
+            "input:text:read:-": 0.175,
+            "output:text:none:-": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.2",
+      "provider": "openai",
+      "name": "GPT-5.2",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 1.75,
+            "input:text:read:-": 0.175,
+            "output:text:none:-": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.2-pro",
+      "provider": "openai",
+      "name": "GPT-5.2 Pro",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 21,
+            "output:text:none:-": 168
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5.1",
+      "provider": "openai",
+      "name": "GPT-5.1",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 1.25,
+            "input:text:read:-": 0.125,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5",
+      "provider": "openai",
+      "name": "GPT-5",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": "gpt-5-mini",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 1.25,
+            "input:text:read:-": 0.125,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5-mini",
+      "provider": "openai",
+      "name": "GPT-5 Mini",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": "gpt-5-nano",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.25,
+            "input:text:read:-": 0.025,
+            "output:text:none:-": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5-nano",
+      "provider": "openai",
+      "name": "GPT-5 Nano",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.05,
+            "input:text:read:-": 0.005,
+            "output:text:none:-": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-5-pro",
+      "provider": "openai",
+      "name": "GPT-5 Pro",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 15,
+            "output:text:none:-": 120
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-4.1",
+      "provider": "openai",
+      "name": "GPT-4.1",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": "gpt-4.1-mini",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.5,
+            "output:text:none:-": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-4.1-mini",
+      "provider": "openai",
+      "name": "GPT-4.1 Mini",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.4,
+            "input:text:read:-": 0.1,
+            "output:text:none:-": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-4o",
+      "provider": "openai",
+      "name": "GPT-4o",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": "gpt-4o-mini",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2.5,
+            "input:text:read:-": 1.25,
+            "output:text:none:-": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-4o-mini",
+      "provider": "openai",
+      "name": "GPT-4o-mini",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 0.15,
+            "input:text:read:-": 0.075,
+            "output:text:none:-": 0.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "o3-pro",
+      "provider": "openai",
+      "name": "o3-pro",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 20,
+            "output:text:none:-": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "o3",
+      "provider": "openai",
+      "name": "o3",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "checkedOn": "2026-11-30",
+          "perMTok": {
+            "input:text:none:-": 2,
+            "input:text:read:-": 0.5,
+            "output:text:none:-": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpt-image-1.5",
+      "provider": "openai",
+      "name": "GPT Image 1.5",
+      "tier": null,
+      "tokenizer": "openai",
+      "minCacheable": 1024,
+      "successor": null,
+      "smaller": null,
+      "note": "Billed rates from a real cost export grouped by line item. Cached-input rates weren't billed (0 tokens), so they are not in the table.",
+      "prices": [
+        {
+          "effectiveFrom": null,
+          "source": "Billed line items in a real OpenAI cost export, Nov 19, 2026 (fixtures/real/openai_cost_by_line_item_2026-11-01_2026-12-01.csv)",
+          "checkedOn": "2026-12-01",
+          "perMTok": {
+            "input:text:none:-": 5,
+            "output:text:none:-": 10,
+            "input:image:none:-": 8,
+            "output:image:none:-": 32
+          }
+        }
+      ]
+    }
+  ]
+}

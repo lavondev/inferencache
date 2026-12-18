@@ -1,0 +1,1023 @@
+{
+  "measuredAt": "2026-12-06T23:07:55.584Z",
+  "node": "v23.6.1",
+  "platform": {
+    "os": "darwin",
+    "osName": "macOS",
+    "osVersion": "26.2",
+    "arch": "arm64",
+    "cpu": "Apple M3 Pro",
+    "cores": 12,
+    "memoryGb": 18,
+    "onnxBackends": [
+      "cpu",
+      "webgpu",
+      "coreml"
+    ]
+  },
+  "embed": [
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "fp32",
+        "backend": "cpu"
+      },
+      "label": "all-MiniLM-L6-v2 fp32 on CPU",
+      "hardware": "12-core CPU",
+      "experimental": false,
+      "downloadMb": 90.871811,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "fp32",
+          "backend": "cpu"
+        },
+        "ok": true,
+        "loadMs": 114.08625,
+        "single": {
+          "n": 200,
+          "meanMs": 7.678049799999999,
+          "p50Ms": 3.5280420000000277,
+          "p95Ms": 26.349042000000054,
+          "p99Ms": 40.696707999999944
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 980.9114957499999,
+          "p50Ms": 729.8547909999998,
+          "p95Ms": 1832.1584170000006,
+          "p99Ms": 2343.3071660000005
+        },
+        "batchSize": 32,
+        "rssAddedMb": 286.671875
+      },
+      "accuracy": 0.10303587856485741,
+      "agreement": 1,
+      "meanScoreDiff": 0
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "int8",
+        "backend": "cpu"
+      },
+      "label": "all-MiniLM-L6-v2 int8 on CPU",
+      "hardware": "12-core CPU",
+      "experimental": false,
+      "downloadMb": 23.49265,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "int8",
+          "backend": "cpu"
+        },
+        "ok": true,
+        "loadMs": 254.980125,
+        "single": {
+          "n": 200,
+          "meanMs": 2.6080673300000012,
+          "p50Ms": 2.0679999999999836,
+          "p95Ms": 4.918792000000053,
+          "p99Ms": 12.424416999999949
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 83.66174179999993,
+          "p50Ms": 76.73537499999998,
+          "p95Ms": 124.14008399999989,
+          "p99Ms": 170.92449999999985
+        },
+        "batchSize": 32,
+        "rssAddedMb": 362.359375
+      },
+      "accuracy": 0.08923643054277829,
+      "agreement": 0.9773333333333334,
+      "meanScoreDiff": 0.01040431065717113
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "bge",
+        "precision": "fp32",
+        "backend": "cpu"
+      },
+      "label": "bge-small-en-v1.5 fp32 on CPU",
+      "hardware": "12-core CPU",
+      "experimental": false,
+      "downloadMb": 133.804886,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "bge",
+          "precision": "fp32",
+          "backend": "cpu"
+        },
+        "ok": false,
+        "error": "crashed or timed out: Error: spawnSync /opt/homebrew/Cellar/node/23.6.1/bin/node ETIMEDOUT"
+      },
+      "accuracy": null,
+      "agreement": null,
+      "meanScoreDiff": null
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "fp32",
+        "backend": "coreml"
+      },
+      "label": "all-MiniLM-L6-v2 fp32 on Core ML (any unit)",
+      "hardware": "Core ML picks CPU, GPU or Neural Engine per layer",
+      "experimental": false,
+      "downloadMb": 90.871811,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "fp32",
+          "backend": "coreml"
+        },
+        "ok": true,
+        "loadMs": 1200.988208,
+        "single": {
+          "n": 200,
+          "meanMs": 66.77721062000002,
+          "p50Ms": 69.79975000000013,
+          "p95Ms": 74.63879100000031,
+          "p99Ms": 76.43974999999955
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 248.07000194999955,
+          "p50Ms": 224.11112499999945,
+          "p95Ms": 291.0869160000002,
+          "p99Ms": 739.4977919999983
+        },
+        "batchSize": 32,
+        "rssAddedMb": 2991.390625
+      },
+      "accuracy": 0.10303587856485741,
+      "agreement": 1,
+      "meanScoreDiff": 7.171118313403346e-8
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "int8",
+        "backend": "coreml"
+      },
+      "label": "all-MiniLM-L6-v2 int8 on Core ML (any unit)",
+      "hardware": "Core ML picks CPU, GPU or Neural Engine per layer",
+      "experimental": false,
+      "downloadMb": 23.49265,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "int8",
+          "backend": "coreml"
+        },
+        "ok": true,
+        "loadMs": 2908.591708,
+        "single": {
+          "n": 200,
+          "meanMs": 206.5074199800002,
+          "p50Ms": 214.63066699999763,
+          "p95Ms": 231.43883300000016,
+          "p99Ms": 265.79604200000176
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 455.65252479999907,
+          "p50Ms": 411.00504199999705,
+          "p95Ms": 552.8937500000029,
+          "p99Ms": 1175.3942920000045
+        },
+        "batchSize": 32,
+        "rssAddedMb": 4146.578125
+      },
+      "accuracy": 0.09199632014719411,
+      "agreement": 0.976,
+      "meanScoreDiff": 0.010432024506294239
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "bge",
+        "precision": "fp32",
+        "backend": "coreml"
+      },
+      "label": "bge-small-en-v1.5 fp32 on Core ML (any unit)",
+      "hardware": "Core ML picks CPU, GPU or Neural Engine per layer",
+      "experimental": false,
+      "downloadMb": 133.804886,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "bge",
+          "precision": "fp32",
+          "backend": "coreml"
+        },
+        "ok": false,
+        "error": "crashed or timed out: Error: spawnSync /opt/homebrew/Cellar/node/23.6.1/bin/node ETIMEDOUT"
+      },
+      "accuracy": null,
+      "agreement": null,
+      "meanScoreDiff": null
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "fp32",
+        "backend": "coreml-gpu"
+      },
+      "label": "all-MiniLM-L6-v2 fp32 on Core ML (GPU, Metal)",
+      "hardware": "Apple GPU through Metal, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 90.871811,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "fp32",
+          "backend": "coreml-gpu"
+        },
+        "ok": true,
+        "loadMs": 1145.462958,
+        "single": {
+          "n": 200,
+          "meanMs": 67.12070670500003,
+          "p50Ms": 69.9593330000007,
+          "p95Ms": 75.37845799999923,
+          "p99Ms": 77.39499999999953
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 223.65271875000008,
+          "p50Ms": 213.67554100000052,
+          "p95Ms": 275.2380000000012,
+          "p99Ms": 438.52816600000006
+        },
+        "batchSize": 32,
+        "rssAddedMb": 3579.65625
+      },
+      "accuracy": 0.10303587856485741,
+      "agreement": 1,
+      "meanScoreDiff": 7.171118313403346e-8
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "int8",
+        "backend": "coreml-gpu"
+      },
+      "label": "all-MiniLM-L6-v2 int8 on Core ML (GPU, Metal)",
+      "hardware": "Apple GPU through Metal, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 23.49265,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "int8",
+          "backend": "coreml-gpu"
+        },
+        "ok": true,
+        "loadMs": 2794.895916,
+        "single": {
+          "n": 200,
+          "meanMs": 206.82814854000017,
+          "p50Ms": 213.42929100000038,
+          "p95Ms": 234.3979589999999,
+          "p99Ms": 299.26329199999964
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 412.7733561500005,
+          "p50Ms": 398.6175829999993,
+          "p95Ms": 468.7462080000041,
+          "p99Ms": 677.070749999999
+        },
+        "batchSize": 32,
+        "rssAddedMb": 4644.046875
+      },
+      "accuracy": 0.09199632014719411,
+      "agreement": 0.976,
+      "meanScoreDiff": 0.010432024506294239
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "bge",
+        "precision": "fp32",
+        "backend": "coreml-gpu"
+      },
+      "label": "bge-small-en-v1.5 fp32 on Core ML (GPU, Metal)",
+      "hardware": "Apple GPU through Metal, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 133.804886,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "bge",
+          "precision": "fp32",
+          "backend": "coreml-gpu"
+        },
+        "ok": true,
+        "loadMs": 2740.2107079999996,
+        "single": {
+          "n": 200,
+          "meanMs": 542.0130870899998,
+          "p50Ms": 852.6015419999967,
+          "p95Ms": 944.1216669999994,
+          "p99Ms": 951.7042080000028
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 518.3792375499986,
+          "p50Ms": 473.59725000000617,
+          "p95Ms": 590.794000000009,
+          "p99Ms": 1169.3624170000112
+        },
+        "batchSize": 32,
+        "rssAddedMb": 5533.265625
+      },
+      "accuracy": 0.20975160993560257,
+      "agreement": null,
+      "meanScoreDiff": null
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "fp32",
+        "backend": "coreml-fixed"
+      },
+      "label": "all-MiniLM-L6-v2 fp32 on Core ML (fixed 128 tokens)",
+      "hardware": "Core ML on one fixed input size, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 90.871811,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "fp32",
+          "backend": "coreml-fixed"
+        },
+        "ok": true,
+        "loadMs": 485.007542,
+        "single": {
+          "n": 200,
+          "meanMs": 19.982776014999985,
+          "p50Ms": 19.37695899999926,
+          "p95Ms": 23.527665999999954,
+          "p99Ms": 27.581708000000162
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 635.8475708499998,
+          "p50Ms": 631.1193750000002,
+          "p95Ms": 657.4515839999995,
+          "p99Ms": 658.6892499999994
+        },
+        "batchSize": 32,
+        "rssAddedMb": 171.234375
+      },
+      "accuracy": 0.10303587856485741,
+      "agreement": 1,
+      "meanScoreDiff": 9.75054584180339e-10
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "int8",
+        "backend": "coreml-fixed"
+      },
+      "label": "all-MiniLM-L6-v2 int8 on Core ML (fixed 128 tokens)",
+      "hardware": "Core ML on one fixed input size, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 23.49265,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "int8",
+          "backend": "coreml-fixed"
+        },
+        "ok": true,
+        "loadMs": 1530.520042,
+        "single": {
+          "n": 200,
+          "meanMs": 17.58386063500002,
+          "p50Ms": 17.068207999999686,
+          "p95Ms": 20.244416,
+          "p99Ms": 22.823707999999897
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 558.3647168500003,
+          "p50Ms": 549.0243340000015,
+          "p95Ms": 589.5549999999994,
+          "p99Ms": 629.4752500000013
+        },
+        "batchSize": 32,
+        "rssAddedMb": 138.90625
+      },
+      "accuracy": 0.0827966881324747,
+      "agreement": 0.9803333333333333,
+      "meanScoreDiff": 0.010052003828216007
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "bge",
+        "precision": "fp32",
+        "backend": "coreml-fixed"
+      },
+      "label": "bge-small-en-v1.5 fp32 on Core ML (fixed 128 tokens)",
+      "hardware": "Core ML on one fixed input size, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 133.804886,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "bge",
+          "precision": "fp32",
+          "backend": "coreml-fixed"
+        },
+        "ok": true,
+        "loadMs": 303.231417,
+        "single": {
+          "n": 200,
+          "meanMs": 38.10928393999998,
+          "p50Ms": 37.03529200000003,
+          "p95Ms": 47.39066600000024,
+          "p99Ms": 52.93133300000045
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 1275.7871042000002,
+          "p50Ms": 1247.8974589999998,
+          "p95Ms": 1506.2180420000004,
+          "p99Ms": 1567.6056250000001
+        },
+        "batchSize": 32,
+        "rssAddedMb": 210.171875
+      },
+      "accuracy": 0.20975160993560257,
+      "agreement": null,
+      "meanScoreDiff": null
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "fp32",
+        "backend": "webgpu"
+      },
+      "label": "all-MiniLM-L6-v2 fp32 on WebGPU",
+      "hardware": "GPU through WebGPU (Metal)",
+      "experimental": true,
+      "downloadMb": 90.871811,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "fp32",
+          "backend": "webgpu"
+        },
+        "ok": true,
+        "loadMs": 188.343709,
+        "single": {
+          "n": 200,
+          "meanMs": 6.668372309999994,
+          "p50Ms": 6.761375000000044,
+          "p95Ms": 8.143791000000192,
+          "p99Ms": 9.291124999999965
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 66.95242290000004,
+          "p50Ms": 67.71612500000037,
+          "p95Ms": 112.13766699999996,
+          "p99Ms": 116.097084
+        },
+        "batchSize": 32,
+        "rssAddedMb": 371.578125
+      },
+      "accuracy": 0.10303587856485741,
+      "agreement": 1,
+      "meanScoreDiff": 7.566868590278275e-8
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "minilm",
+        "precision": "int8",
+        "backend": "webgpu"
+      },
+      "label": "all-MiniLM-L6-v2 int8 on WebGPU",
+      "hardware": "GPU through WebGPU (Metal)",
+      "experimental": true,
+      "downloadMb": 23.49265,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "minilm",
+          "precision": "int8",
+          "backend": "webgpu"
+        },
+        "ok": true,
+        "loadMs": 190.7955,
+        "single": {
+          "n": 200,
+          "meanMs": 38.62195623499999,
+          "p50Ms": 37.56437500000038,
+          "p95Ms": 46.801000000001295,
+          "p99Ms": 56.20958300000029
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 188.7891228999997,
+          "p50Ms": 176.49879099999998,
+          "p95Ms": 236.42804199999955,
+          "p99Ms": 380.86454199999935
+        },
+        "batchSize": 32,
+        "rssAddedMb": 210.28125
+      },
+      "accuracy": 0.09199632014719411,
+      "agreement": 0.9786666666666667,
+      "meanScoreDiff": 0.010425641706237235
+    },
+    {
+      "spec": {
+        "kind": "embed",
+        "model": "bge",
+        "precision": "fp32",
+        "backend": "webgpu"
+      },
+      "label": "bge-small-en-v1.5 fp32 on WebGPU",
+      "hardware": "GPU through WebGPU (Metal)",
+      "experimental": true,
+      "downloadMb": 133.804886,
+      "run": {
+        "spec": {
+          "kind": "embed",
+          "model": "bge",
+          "precision": "fp32",
+          "backend": "webgpu"
+        },
+        "ok": true,
+        "loadMs": 190.55124999999998,
+        "single": {
+          "n": 200,
+          "meanMs": 10.257312969999996,
+          "p50Ms": 10.218041999999969,
+          "p95Ms": 13.383959000000004,
+          "p99Ms": 14.538167000000044
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 136.76692094999999,
+          "p50Ms": 135.70724999999993,
+          "p95Ms": 181.23041699999976,
+          "p99Ms": 335.7418339999999
+        },
+        "batchSize": 32,
+        "rssAddedMb": 459.03125
+      },
+      "accuracy": 0.20975160993560257,
+      "agreement": null,
+      "meanScoreDiff": null
+    }
+  ],
+  "verify": [
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "fp32",
+        "backend": "cpu"
+      },
+      "label": "ms-marco-MiniLM-L6 fp32 on CPU",
+      "hardware": "12-core CPU",
+      "experimental": false,
+      "downloadMb": 91.722626,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "fp32",
+          "backend": "cpu"
+        },
+        "ok": true,
+        "loadMs": 97.36987500000001,
+        "single": {
+          "n": 200,
+          "meanMs": 2.0475564350000006,
+          "p50Ms": 1.792915999999991,
+          "p95Ms": 3.4187500000000455,
+          "p99Ms": 3.8452089999999544
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 167.95773135,
+          "p50Ms": 164.49129199999993,
+          "p95Ms": 216.87308399999984,
+          "p99Ms": 266.4916249999999
+        },
+        "batchSize": 50,
+        "rssAddedMb": 364.015625
+      },
+      "accuracy": null,
+      "agreement": 1,
+      "meanScoreDiff": 0
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "int8",
+        "backend": "cpu"
+      },
+      "label": "ms-marco-MiniLM-L6 int8 on CPU",
+      "hardware": "12-core CPU",
+      "experimental": false,
+      "downloadMb": 23.912112,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "int8",
+          "backend": "cpu"
+        },
+        "ok": true,
+        "loadMs": 79.42179200000001,
+        "single": {
+          "n": 200,
+          "meanMs": 1.2442381150000015,
+          "p50Ms": 1.121500000000026,
+          "p95Ms": 2.0714169999999967,
+          "p99Ms": 2.515625
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 70.44759159999998,
+          "p50Ms": 62.69854099999998,
+          "p95Ms": 90.11258299999986,
+          "p99Ms": 100.55958299999998
+        },
+        "batchSize": 50,
+        "rssAddedMb": 291.953125
+      },
+      "accuracy": null,
+      "agreement": 0.995,
+      "meanScoreDiff": 0.008076624118585177
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "fp32",
+        "backend": "coreml"
+      },
+      "label": "ms-marco-MiniLM-L6 fp32 on Core ML (any unit)",
+      "hardware": "Core ML picks CPU, GPU or Neural Engine per layer",
+      "experimental": false,
+      "downloadMb": 91.722626,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "fp32",
+          "backend": "coreml"
+        },
+        "ok": true,
+        "loadMs": 1235.912709,
+        "single": {
+          "n": 200,
+          "meanMs": 67.69048127999996,
+          "p50Ms": 69.09629200000018,
+          "p95Ms": 74.73187499999949,
+          "p99Ms": 79.33258300000125
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 13205.846839549999,
+          "p50Ms": 522.9039589999993,
+          "p95Ms": 884.2728329999991,
+          "p99Ms": 253781.196792
+        },
+        "batchSize": 50,
+        "rssAddedMb": 4525.25
+      },
+      "accuracy": null,
+      "agreement": 1,
+      "meanScoreDiff": 9.660037868252058e-8
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "int8",
+        "backend": "coreml"
+      },
+      "label": "ms-marco-MiniLM-L6 int8 on Core ML (any unit)",
+      "hardware": "Core ML picks CPU, GPU or Neural Engine per layer",
+      "experimental": false,
+      "downloadMb": 23.912112,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "int8",
+          "backend": "coreml"
+        },
+        "ok": true,
+        "loadMs": 2887.4475829999997,
+        "single": {
+          "n": 200,
+          "meanMs": 1484.0210127599994,
+          "p50Ms": 217.461124999998,
+          "p95Ms": 280.17083300000013,
+          "p99Ms": 325.7019169999985
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 921.0826748999883,
+          "p50Ms": 817.4853749999893,
+          "p95Ms": 1786.1929579999996,
+          "p99Ms": 1858.6000409999979
+        },
+        "batchSize": 50,
+        "rssAddedMb": 6040.921875
+      },
+      "accuracy": null,
+      "agreement": 0.995,
+      "meanScoreDiff": 0.0077942068329435385
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "fp32",
+        "backend": "coreml-gpu"
+      },
+      "label": "ms-marco-MiniLM-L6 fp32 on Core ML (GPU, Metal)",
+      "hardware": "Apple GPU through Metal, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 91.722626,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "fp32",
+          "backend": "coreml-gpu"
+        },
+        "ok": true,
+        "loadMs": 1214.618833,
+        "single": {
+          "n": 200,
+          "meanMs": 70.15278167500006,
+          "p50Ms": 70.98100000000159,
+          "p95Ms": 77.86595800000032,
+          "p99Ms": 85.7802499999998
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 586.8040083500002,
+          "p50Ms": 541.8023749999993,
+          "p95Ms": 856.700417,
+          "p99Ms": 920.3679589999992
+        },
+        "batchSize": 50,
+        "rssAddedMb": 4517.515625
+      },
+      "accuracy": null,
+      "agreement": 1,
+      "meanScoreDiff": 9.660037868252058e-8
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "int8",
+        "backend": "coreml-gpu"
+      },
+      "label": "ms-marco-MiniLM-L6 int8 on Core ML (GPU, Metal)",
+      "hardware": "Apple GPU through Metal, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 23.912112,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "int8",
+          "backend": "coreml-gpu"
+        },
+        "ok": true,
+        "loadMs": 3020.056791,
+        "single": {
+          "n": 200,
+          "meanMs": 517.93708211,
+          "p50Ms": 558.1696660000016,
+          "p95Ms": 588.4576669999951,
+          "p99Ms": 596.6509170000063
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 1909.6978730999958,
+          "p50Ms": 1725.330833999993,
+          "p95Ms": 2429.5542920000007,
+          "p99Ms": 3403.7214169999934
+        },
+        "batchSize": 50,
+        "rssAddedMb": 6566.265625
+      },
+      "accuracy": null,
+      "agreement": 0.995,
+      "meanScoreDiff": 0.0077942068329435385
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "fp32",
+        "backend": "coreml-fixed"
+      },
+      "label": "ms-marco-MiniLM-L6 fp32 on Core ML (fixed 128 tokens)",
+      "hardware": "Core ML on one fixed input size, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 91.722626,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "fp32",
+          "backend": "coreml-fixed"
+        },
+        "ok": true,
+        "loadMs": 477.51533299999994,
+        "single": {
+          "n": 200,
+          "meanMs": 23.72579414999999,
+          "p50Ms": 20.191791000000194,
+          "p95Ms": 40.443334000000505,
+          "p99Ms": 54.182332999999744
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 1115.6246709499999,
+          "p50Ms": 1112.1463750000003,
+          "p95Ms": 1185.646208000002,
+          "p99Ms": 1259.2589169999992
+        },
+        "batchSize": 50,
+        "rssAddedMb": 116.765625
+      },
+      "accuracy": null,
+      "agreement": 1,
+      "meanScoreDiff": 6.942254322968164e-10
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "int8",
+        "backend": "coreml-fixed"
+      },
+      "label": "ms-marco-MiniLM-L6 int8 on Core ML (fixed 128 tokens)",
+      "hardware": "Core ML on one fixed input size, CPU for the rest",
+      "experimental": false,
+      "downloadMb": 23.912112,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "int8",
+          "backend": "coreml-fixed"
+        },
+        "ok": true,
+        "loadMs": 1879.4746250000003,
+        "single": {
+          "n": 200,
+          "meanMs": 20.050361825000014,
+          "p50Ms": 19.76879199999985,
+          "p95Ms": 24.25999999999931,
+          "p99Ms": 27.75158300000021
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 1070.4020791499995,
+          "p50Ms": 1057.0363339999967,
+          "p95Ms": 1143.5952909999996,
+          "p99Ms": 1262.7160000000003
+        },
+        "batchSize": 50,
+        "rssAddedMb": 56.578125
+      },
+      "accuracy": null,
+      "agreement": 0.995,
+      "meanScoreDiff": 0.00771465487033718
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "fp32",
+        "backend": "webgpu"
+      },
+      "label": "ms-marco-MiniLM-L6 fp32 on WebGPU",
+      "hardware": "GPU through WebGPU (Metal)",
+      "experimental": true,
+      "downloadMb": 91.722626,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "fp32",
+          "backend": "webgpu"
+        },
+        "ok": true,
+        "loadMs": 162.186667,
+        "single": {
+          "n": 200,
+          "meanMs": 7.040460660000012,
+          "p50Ms": 7.0057919999999285,
+          "p95Ms": 8.325542000000041,
+          "p99Ms": 11.562125000000037
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 229.81345199999996,
+          "p50Ms": 218.59187499999916,
+          "p95Ms": 316.68258300000025,
+          "p99Ms": 330.41270799999984
+        },
+        "batchSize": 50,
+        "rssAddedMb": 275.78125
+      },
+      "accuracy": null,
+      "agreement": 1,
+      "meanScoreDiff": 1.0088444641587078e-7
+    },
+    {
+      "spec": {
+        "kind": "verify",
+        "model": "ms-marco-minilm",
+        "precision": "int8",
+        "backend": "webgpu"
+      },
+      "label": "ms-marco-MiniLM-L6 int8 on WebGPU",
+      "hardware": "GPU through WebGPU (Metal)",
+      "experimental": true,
+      "downloadMb": 23.912112,
+      "run": {
+        "spec": {
+          "kind": "verify",
+          "model": "ms-marco-minilm",
+          "precision": "int8",
+          "backend": "webgpu"
+        },
+        "ok": true,
+        "loadMs": 176.82041600000002,
+        "single": {
+          "n": 200,
+          "meanMs": 44.49358752500003,
+          "p50Ms": 43.42045899999994,
+          "p95Ms": 52.652624999999716,
+          "p99Ms": 59.418666999999914
+        },
+        "batch": {
+          "n": 20,
+          "meanMs": 474.50382919999964,
+          "p50Ms": 441.18079099999886,
+          "p95Ms": 619.8938339999986,
+          "p99Ms": 713.4928340000006
+        },
+        "batchSize": 50,
+        "rssAddedMb": 138.890625
+      },
+      "accuracy": null,
+      "agreement": 0.994,
+      "meanScoreDiff": 0.007347132612446367
+    }
+  ],
+  "recommended": {
+    "embed": "all-MiniLM-L6-v2 fp32 on CPU",
+    "verify": "ms-marco-MiniLM-L6 int8 on CPU"
+  },
+  "reasons": {
+    "embed": "The fastest option for one question among those within 1 point of the most accurate (10.3% of duplicates caught at ≤10% wrong) that give the same answers as the CPU reference.",
+    "verify": "The fastest option for 50 candidate pairs among those that give the same answers as the CPU reference."
+  }
+}

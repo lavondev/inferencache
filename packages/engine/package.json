@@ -1,0 +1,20 @@
+{
+  "name": "@inferencache/engine",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Inferencache audit engine: usage exports in, audit report out. Pure TypeScript, no I/O.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ingest": "./src/ingest/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run --root ../.. packages/engine"
+  },
+  "dependencies": {
+    "papaparse": "^5.7.1",
+    "temporal-polyfill": "^1.0.9",
+    "zod": "^4.6.7"
+  }
+}

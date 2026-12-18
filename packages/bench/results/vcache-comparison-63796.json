@@ -1,0 +1,230 @@
+{
+  "measuredAt": "2026-12-09T04:53:15.935Z",
+  "node": "v23.6.1",
+  "platform": "darwin-arm64",
+  "dataset": "https://huggingface.co/datasets/vCache/SemBenchmarkLmArena/resolve/main/train.parquet",
+  "embedding": "emb_e5_large_v2",
+  "order": "dataset order",
+  "static": [
+    {
+      "threshold": 0.99,
+      "requests": 63796,
+      "hits": 22210,
+      "wrongHits": 1725,
+      "hitRate": 0.3481409492758167,
+      "errorRate": 0.027039312809580537,
+      "errorRateCi": [
+        0.025808857554894916,
+        0.028326725126551742
+      ],
+      "cacheSize": 41586,
+      "indexRecall": {
+        "checked": 637,
+        "agreed": 637
+      }
+    },
+    {
+      "threshold": 0.98,
+      "requests": 63796,
+      "hits": 34950,
+      "wrongHits": 2633,
+      "hitRate": 0.5478399899680231,
+      "errorRate": 0.04127218007398583,
+      "errorRateCi": [
+        0.03975599758637072,
+        0.04284360560762844
+      ],
+      "cacheSize": 28846,
+      "indexRecall": {
+        "checked": 637,
+        "agreed": 637
+      }
+    },
+    {
+      "threshold": 0.97,
+      "requests": 63796,
+      "hits": 43728,
+      "wrongHits": 3312,
+      "hitRate": 0.6854348234999059,
+      "errorRate": 0.05191548059439463,
+      "errorRateCi": [
+        0.05022070539643158,
+        0.053664217101557825
+      ],
+      "cacheSize": 20068,
+      "indexRecall": {
+        "checked": 637,
+        "agreed": 637
+      }
+    }
+  ],
+  "learned": [
+    {
+      "delta": 0.02,
+      "requests": 63796,
+      "hits": 3185,
+      "wrongHits": 24,
+      "hitRate": 0.0499247601730516,
+      "errorRate": 0.0003761991347419901,
+      "wrongAmongHits": 0.0075353218210361065,
+      "errorRateCi": [
+        0.00025282720890280625,
+        0.0005597390718260162
+      ],
+      "cacheSize": 7357,
+      "explorations": 60610,
+      "indexRecall": {
+        "checked": 127,
+        "agreed": 125
+      }
+    },
+    {
+      "delta": 0.03,
+      "requests": 63796,
+      "hits": 4619,
+      "wrongHits": 49,
+      "hitRate": 0.07240265847388551,
+      "errorRate": 0.0007680732334315631,
+      "wrongAmongHits": 0.010608356787183373,
+      "errorRateCi": [
+        0.0005810706516258796,
+        0.0010151966344044984
+      ],
+      "cacheSize": 7334,
+      "explorations": 59176,
+      "indexRecall": {
+        "checked": 127,
+        "agreed": 125
+      }
+    },
+    {
+      "delta": 0.05,
+      "requests": 63796,
+      "hits": 7617,
+      "wrongHits": 78,
+      "hitRate": 0.1193962003887391,
+      "errorRate": 0.0012226471879114677,
+      "wrongAmongHits": 0.010240252067743205,
+      "errorRateCi": [
+        0.0009798586478078815,
+        0.0015255018043723006
+      ],
+      "cacheSize": 7320,
+      "explorations": 56178,
+      "indexRecall": {
+        "checked": 127,
+        "agreed": 126
+      }
+    }
+  ],
+  "redisVl": [
+    {
+      "threshold": 0.95,
+      "requests": 63796,
+      "hits": 53305,
+      "wrongHits": 4155,
+      "hitRate": 0.8355539532259075,
+      "errorRate": 0.06512947520220704,
+      "errorRateCi": [
+        0.0632407368221681,
+        0.06707058357458978
+      ],
+      "cacheSize": 10491,
+      "indexRecall": {
+        "checked": 127,
+        "agreed": 127
+      },
+      "distanceThreshold": 0.05
+    },
+    {
+      "threshold": 0.9,
+      "requests": 63796,
+      "hits": 59808,
+      "wrongHits": 6070,
+      "hitRate": 0.9374882437770393,
+      "errorRate": 0.09514703116182832,
+      "errorRateCi": [
+        0.09289443617323029,
+        0.09744838122962673
+      ],
+      "cacheSize": 3988,
+      "indexRecall": {
+        "checked": 127,
+        "agreed": 127
+      },
+      "distanceThreshold": 0.1
+    },
+    {
+      "threshold": 0.85,
+      "requests": 63796,
+      "hits": 60800,
+      "wrongHits": 10936,
+      "hitRate": 0.9530378080130416,
+      "errorRate": 0.1714214057307668,
+      "errorRateCi": [
+        0.16851666383978683,
+        0.17436571723496494
+      ],
+      "cacheSize": 2996,
+      "indexRecall": {
+        "checked": 127,
+        "agreed": 127
+      },
+      "distanceThreshold": 0.15
+    },
+    {
+      "threshold": 0.8,
+      "requests": 63796,
+      "hits": 62689,
+      "wrongHits": 45279,
+      "hitRate": 0.9826478149100257,
+      "errorRate": 0.709746692582607,
+      "errorRateCi": [
+        0.7062120631277675,
+        0.713256062949837
+      ],
+      "cacheSize": 1107,
+      "indexRecall": {
+        "checked": 127,
+        "agreed": 127
+      },
+      "distanceThreshold": 0.2
+    }
+  ],
+  "published": {
+    "static": [
+      {
+        "threshold": 0.99,
+        "errorRate": 0.025,
+        "hitRate": 0.37
+      },
+      {
+        "threshold": 0.98,
+        "errorRate": 0.041,
+        "hitRate": 0.53
+      },
+      {
+        "threshold": 0.97,
+        "errorRate": 0.052,
+        "hitRate": 0.67
+      }
+    ],
+    "learned": [
+      {
+        "delta": 0.02,
+        "errorRate": 0.005,
+        "hitRate": 0.41
+      },
+      {
+        "delta": 0.03,
+        "errorRate": 0.011,
+        "hitRate": 0.46
+      },
+      {
+        "delta": 0.05,
+        "errorRate": 0.02,
+        "hitRate": 0.54
+      }
+    ]
+  }
+}

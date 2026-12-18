@@ -1,0 +1,6 @@
+usage_date_utc,model_version,api_key,workspace,usage_type,context_window,usage_input_tokens_no_cache,usage_input_tokens_cache_write_5m,usage_input_tokens_cache_write_1h,usage_input_tokens_cache_read,usage_output_tokens,web_search_count,inference_geo,speed
+2026-13-01,claude-opus-5-5,etl,Default,standard,0-200k,1000000,0,0,0,1,0,global,standard
+2026-13-02,claude-opus-5-5,etl,Default,standard,0-200k,1000000,0,0,0,1,0,global,standard
+2026-13-03,claude-opus-5-5,etl,Default,standard,0-200k,1000000,0,0,0,1,0,global,standard
+2026-13-04,claude-opus-5-5,etl,Default,standard,0-200k,1000000,0,0,0,1,0,global,standard
+2026-13-05,claude-opus-5-5,etl,Default,standard,0-200k,1000000,0,0,0,1,0,global,standard

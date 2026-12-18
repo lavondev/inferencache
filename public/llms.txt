@@ -1,0 +1,28 @@
+# Inferencache
+
+> Apache-2.0 open-source, read-only local diagnostics for AI coding agents (Claude Code, Codex, Antigravity). It reads the session logs the agents already keep, finds where tokens were wasted, and ranks the fixes. No proxy, no hooks, nothing leaves your machine.
+
+Inferencache runs locally on Node.js 20 or newer (macOS, Linux, Windows) with zero runtime dependencies and zero telemetry.
+
+## Quickstart
+
+- Local dashboard: `npx @inferencache/cache dashboard --open` (opens `http://localhost:8788/dashboard`, or the next free port)
+- Compact terminal audit: `npx @inferencache/cache usage --compact`
+- 30-day terminal audit: `npx @inferencache/cache usage --range 30d`
+- JSON for scripts: `npx @inferencache/cache usage --range 30d --json`
+
+## Documentation
+
+- [Overview & Quickstart](https://inferencache.com/docs): Prerequisites and 30-second setup.
+- [Local Agent Diagnostics](https://inferencache.com/docs/diagnostics): Idle cache breaks, unused MCP schema tax, payload and media bloat, wait time, subagent routing, and local log paths.
+- [CLI Reference](https://inferencache.com/docs/cli): Commands (`dashboard`, `usage`), flags, environment variables and local routes.
+- [Privacy & Security](https://inferencache.com/docs/privacy): Read-only, symlink-safe log reading, DNS-rebinding protection, strict CSP, and the Apache-2.0 license.
+- [FAQ](https://inferencache.com/docs/faq): API list-price math vs flat subscriptions, Claude Code/Codex/Antigravity log coverage, Antigravity exclusions, and bounded re-read math.
+- [Features](https://inferencache.com/features): Every capability, with what it does and when it helps.
+- [Reproducible Benchmarks](https://inferencache.com/benchmarks): 40,430 Quora QQP pairs, 63,796 LM Arena prompts, 2,902 evil-twin traps, and local ONNX latency.
+
+## Source
+
+- GitHub: https://github.com/lavondev/inferencache
+- npm: https://www.npmjs.com/package/@inferencache/cache
+- License: Apache-2.0
