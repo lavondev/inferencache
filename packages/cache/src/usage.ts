@@ -45,6 +45,7 @@ import {
 import type { Usage } from "./parse.ts";
 import { costUsd } from "./pricing.ts";
 import type { TimelineUnit } from "./report.ts";
+import { cleanTitle, messageText, parseAnnotationTitle, parseCodexIndex, pickTitle, promptTitle, type TitleRecord } from "./session-titles.ts";
 import { buildInsights, fiveHourBlocks, modelName, type Insights } from "./usage-insights.ts";
 
 // Subscription mode: what Claude Code, Codex and Antigravity used, read from the logs each keeps on this machine.
@@ -77,6 +78,10 @@ export const LOOKBACK_MS = 92 * DAY;
 const CHUNK_BYTES = 4 << 20;
 const MAX_JSONL_LINE_BYTES = 16 << 20;
 const MAX_CLAUDE_CONFIG_BYTES = 20 << 20;
+/** The small files agents keep titles in, beside their logs. */
+const MAX_TITLE_FILE_BYTES = 4 << 20;
+/** A line that sets a title is short. Longer lines aren't searched for one. */
+const MAX_TITLE_LINE_BYTES = 8 << 10;
 const MAX_LOG_DIR_DEPTH = 8;
 const OPEN_NOFOLLOW_FLAGS = fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0);
 
@@ -340,6 +345,10 @@ interface FileState {
   codexItemFailed: boolean;
   /** Antigravity: steps whose error was already counted; a step can be logged more than once. */
   agErrorSteps: Set<string>;
+  /** What this file says each session is called, keyed like its events. */
+  titles: Map<string, TitleRecord>;
+  /** The first message a person wrote was found, so later ones aren't looked at. */
+  promptFound: boolean;
   health: FileParseHealthState;
 }
 
@@ -403,6 +412,8 @@ function newState(tool: Tool, path: string): FileState {
     codexItemIds: new Set(),
     codexItemFailed: false,
     agErrorSteps: new Set(),
+    titles: new Map(),
+    promptFound: false,
     health: createFileParseHealth(),
   };
 }
@@ -1386,6 +1397,44 @@ function readAntigravityLine(state: FileState, d: Json): void {
   );
 }
 
+/** Whether a line may set a title or hold the first message. Lines are searched for a message only until one is found. */
+function mayHoldTitle(state: FileState, line: Buffer): boolean {
+  if (state.tool === "claude" && line.length <= MAX_TITLE_LINE_BYTES && line.includes('-title"')) return true;
+  if (state.promptFound) return false;
+  return line.includes(state.tool === "antigravity" ? '"USER_INPUT"' : '"user"');
+}
+
+function readTitleLine(state: FileState, d: Json): void {
+  const session = state.tool === "claude" ? claudeSessionKey(state, d) : state.session;
+  let text: string | null = null;
+  if (state.tool === "claude") {
+    if (d["type"] === "custom-title" || d["type"] === "ai-title") {
+      // An empty name clears the one before it.
+      const kind = d["type"] === "custom-title" ? "custom" : "ai";
+      const title = cleanTitle(kind === "custom" ? d["customTitle"] : d["aiTitle"]);
+      const rec: TitleRecord = { ...state.titles.get(session) };
+      if (title) rec[kind] = title;
+      else delete rec[kind];
+      state.titles.set(session, rec);
+      return;
+    }
+    // Skills, command output and compaction summaries are logged as the user's messages too, but nobody typed them.
+    const origin = str(obj(d["origin"])?.["kind"]);
+    if (d["type"] !== "user" || d["isMeta"] === true || d["isCompactSummary"] === true || (origin !== null && origin !== "human")) return;
+    if (d["isSidechain"] === true && !state.isSubagent) return;
+    text = messageText(obj(d["message"])?.["content"]);
+  } else if (state.tool === "codex") {
+    const p = obj(d["payload"]);
+    if (d["type"] === "response_item" && p?.["type"] === "message" && p["role"] === "user") text = messageText(p["content"]);
+  } else if (d["type"] === "USER_INPUT") {
+    text = str(d["content"]);
+  }
+  const prompt = text === null ? null : promptTitle(text);
+  if (prompt === null) return;
+  state.promptFound = true;
+  state.titles.set(session, { ...state.titles.get(session), prompt });
+}
+
 const MARKERS: Record<Tool, readonly string[]> = {
   claude: ['"usage"', '"api-request-shape"', '"api-request"', '"tool_result"', '"tools-used"', '"attachment"', '"is_error"', '"tool_use"'],
   codex: ['"token_usage_record"', '"token_count"', '"turn_context"', '"session_meta"', '"function_call"', '"custom_tool_call"',
@@ -1422,7 +1471,8 @@ async function readAppended(path: string, state: FileState, size: number): Promi
     if (line.length === 0 || (line.length === 1 && line[0] === 13)) return;
     health.totalLines++;
     const candidate = markers.some((m) => line.includes(m));
-    if (!candidate && !hasUsageSignal(line)) {
+    const titled = mayHoldTitle(state, line);
+    if (!candidate && !titled && !hasUsageSignal(line)) {
       if (!looksLikeJsonRecord(line)) health.malformedLines++;
       return;
     }
@@ -1438,6 +1488,7 @@ async function readAppended(path: string, state: FileState, size: number): Promi
       if (uncounted) health.droppedUsageLines++;
       if (uncounted || state.tool === "antigravity") recordUnknownType(health, d["type"]);
     }
+    if (titled) readTitleLine(state, d);
     if (!candidate) return;
     health.matchedLines++;
     if (state.tool === "claude") readClaudeLine(state, d, text);
@@ -1521,6 +1572,21 @@ async function listJsonl(dir: string): Promise<string[] | null> {
   };
   const ok = await walk(dir, 0);
   return ok ? found.sort() : null;
+}
+
+/** A small text file beside the logs, or null when it is missing, too large or not a plain file. */
+async function readSmallFile(path: string): Promise<string | null> {
+  try {
+    const handle = await open(path, OPEN_NOFOLLOW_FLAGS);
+    try {
+      const info = await handle.stat();
+      return info.isFile() && info.size <= MAX_TITLE_FILE_BYTES ? await handle.readFile("utf8") : null;
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return null;
+  }
 }
 
 async function isRegularDir(path: string): Promise<boolean> {
@@ -1609,6 +1675,63 @@ export class UsageReader {
     const run = this.queue.then(() => this.readNow(now));
     this.queue = run.catch(() => undefined);
     return run;
+  }
+
+  /**
+   * What each of these sessions was about, for those that say. Most of it was picked up while reading the logs; only
+   * the names agents keep in small files of their own are read here, so ask for the few sessions being shown.
+   */
+  async titles(sessions: readonly { tool: Tool; session: string }[]): Promise<(string | null)[]> {
+    let codexNames: Promise<Map<string, string>> | null = null;
+    return Promise.all(
+      sessions.map(async ({ tool, session }) => {
+        // A resumed session is in more than one file: the one written last has its latest name.
+        let logged: TitleRecord | undefined;
+        let from = -Infinity;
+        let path: string | null = null;
+        let parent: string | null = null;
+        for (const [p, state] of this.states) {
+          if (state.tool !== tool) continue;
+          if (state.childSessions.has(session)) parent = p;
+          const rec = state.titles.get(session);
+          if (rec) {
+            logged = state.mtimeMs >= from ? { ...logged, ...rec } : { ...rec, ...logged };
+            from = Math.max(from, state.mtimeMs);
+          }
+          if (state.session === session || (state.isSubagent && session.endsWith(`:${state.session}`))) path = p;
+        }
+        let named: string | null = null;
+        if (tool === "codex") {
+          codexNames ??= this.codexNames();
+          named = (await codexNames).get(session) ?? null;
+        } else if (tool === "antigravity") {
+          named = await this.antigravityName(session, path, parent);
+        } else if (path?.includes(`${sep}subagents${sep}`)) {
+          // A subagent's task in a few words, from the call that launched it.
+          named = cleanTitle(parseJson((await readSmallFile(path.replace(/\.jsonl$/, ".meta.json"))) ?? "")?.["description"]);
+        }
+        return named ?? pickTitle(logged);
+      }),
+    );
+  }
+
+  private async codexNames(): Promise<Map<string, string>> {
+    const names = new Map<string, string>();
+    for (const home of new Set(this.sources.codex.map((dir) => dirname(dir)))) {
+      for (const [id, name] of parseCodexIndex((await readSmallFile(join(home, "session_index.jsonl"))) ?? "")) names.set(id, name);
+    }
+    return names;
+  }
+
+  private async antigravityName(session: string, path: string | null, parent: string | null): Promise<string | null> {
+    const brain = (this.sources.antigravity ?? []).find((dir) => path?.startsWith(dir + sep));
+    if (!brain) return null;
+    const note = await readSmallFile(join(dirname(brain), "annotations", `${session}.pbtxt`));
+    const title = note === null ? null : parseAnnotationTitle(note);
+    if (title || !parent) return title;
+    // A conversation another one started has no title of its own, but its parent logs the role it gave it.
+    const child = parseJson((await readSmallFile(join(dirname(dirname(parent)), "subagents", `${session}.json`))) ?? "");
+    return cleanTitle(obj(child?.["subagentDescriptor"])?.["role"]);
   }
 
   private async readNow(now: number): Promise<UsageLog> {
@@ -2393,6 +2516,8 @@ export interface UsageOptions {
   codexPlanUsd?: number;
   antigravityPlanUsd?: number;
   sources?: LogSources;
+  /** Add a title to each session listed. Titles are private text, so only the dashboard page asks for them. */
+  titles?: boolean;
   /** Only this agent's logs, so that every figure, including shared files and the weekly rhythm, is its own. */
   agent?: Tool;
 }
@@ -2445,7 +2570,8 @@ export async function loadUsage(range: RangeKey, options: UsageOptions = {}, now
   const sources = options.sources ?? defaultSources();
   const key = JSON.stringify(sources);
   if (!shared || shared.key !== key) shared = { reader: new UsageReader(sources), key };
-  const log = await shared.reader.read(now.getTime());
+  const { reader } = shared;
+  const log = await reader.read(now.getTime());
   // The account file can be large and rarely changes: read it at most once a minute.
   if (!claudePlanCache || claudePlanCache.key !== key || now.getTime() - claudePlanCache.at > MINUTE) {
     claudePlanCache = { at: now.getTime(), key, plan: detectClaudePlan(sources.claudeConfig) };
@@ -2455,7 +2581,13 @@ export async function loadUsage(range: RangeKey, options: UsageOptions = {}, now
     codex: options.codexPlanUsd !== undefined ? setPlan(options.codexPlanUsd) : codexPlanFrom(log.codexLimits?.plan ?? null),
     antigravity: options.antigravityPlanUsd !== undefined ? setPlan(options.antigravityPlanUsd) : null,
   };
-  return summarizeUsage(options.agent ? scopeLogToAgent(log, options.agent) : log, { now, range, plans });
+  const data = summarizeUsage(options.agent ? scopeLogToAgent(log, options.agent) : log, { now, range, plans });
+  if (options.titles) {
+    const { sessions } = data.insights;
+    const titles = await reader.titles(sessions);
+    data.insights.sessions = sessions.map((s, i) => ({ ...s, title: titles[i] ?? null }));
+  }
+  return data;
 }
 
 // ---- the terminal report ---------------------------------------------------------------------------------------------

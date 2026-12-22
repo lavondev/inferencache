@@ -158,6 +158,9 @@ export function WorkspaceView({ data, agent, onJump }: WorkspaceProps) {
 
 // ---- sessions ------------------------------------------------------------------------------------------------------
 
+/** What to call a session: its title, or the folder it ran in when its log has nothing to go by. */
+const sessionName = (s: SessionSummary): string => s.title ?? shortProject(s.project);
+
 function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: readonly SessionSummary[]; onJump: (target: FindingTarget) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [scope, setScope] = useState<"all" | "main">("all");
@@ -180,7 +183,7 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
   };
 
   return (
-    <Panel id="sessions" aria-label="Sessions" className="lg:grid-cols-[21rem_minmax(0,1fr)]">
+    <Panel id="sessions" aria-label="Sessions" className="lg:grid-cols-[21rem_minmax(0,1fr)] xl:grid-cols-[26rem_minmax(0,1fr)]">
       <div className="flex flex-col bg-card">
         <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5">
           <h2 className="text-[17px] font-semibold tracking-[-0.025em]">{meas.unit === "usd" ? "Most expensive" : "Most tokens"}</h2>
@@ -213,9 +216,12 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
                 >
                   <AgentMark tool={s.tool} className="size-[18px]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-medium tracking-[-0.015em]">{shortProject(s.project)}</span>
+                    <span title={s.title ?? undefined} className="block truncate text-[15px] font-medium tracking-[-0.015em]">
+                      {sessionName(s)}
+                    </span>
                     <span className={cn("block truncate text-[13.5px]", on ? "text-paper/70" : "text-muted")}>
                       {s.isSubagent ? "Subagent, " : ""}
+                      {s.title ? `${shortProject(s.project)}, ` : ""}
                       {when(s.end)}
                     </span>
                   </span>
@@ -229,12 +235,26 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
 
       <Cell className="flex flex-col max-lg:order-first">
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-          <div className="min-w-0">
+          <div className="min-w-0 sm:flex-1">
             <p className="text-[14px] text-muted">
               {TOOL_META[open.tool].name}
               {open.isSubagent ? " subagent" : ""}, {modelLabel(open.model)}
             </p>
-            <p className="mt-1 text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold leading-none tracking-[-0.045em]">
+            {shown.some((s) => s.title) && (
+              // Every title sits in the same spot, so the tallest sets the height and picking a session moves nothing.
+              <div className="mt-1 grid">
+                {shown.map((s) => (
+                  <h3
+                    key={`${s.tool}-${s.session}`}
+                    aria-hidden={s !== open}
+                    className={cn("col-start-1 row-start-1 text-[19px] font-semibold leading-snug tracking-[-0.025em] text-pretty wrap-anywhere", s !== open && "invisible")}
+                  >
+                    {sessionName(s)}
+                  </h3>
+                ))}
+              </div>
+            )}
+            <p className="mt-2 text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold leading-none tracking-[-0.045em]">
               {cost(open)} <span className="text-muted">in {shortProject(open.project)}</span>
             </p>
           </div>

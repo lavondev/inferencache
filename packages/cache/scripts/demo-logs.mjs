@@ -40,6 +40,15 @@ const FILES = {
   "billing-api": ["src/invoices.ts", "src/db/schema.ts", "src/routes.ts"],
   "docs-site": ["content/guide.md", "astro.config.mjs"],
 };
+const TITLES = {
+  "acme-web": ["Checkout page redesign", "Fix mobile nav overlap", "Cart totals off by a cent", "Speed up product page"],
+  "support-bot": ["Route refunds to a human", "Rewrite handoff prompts", "Flaky router tests"],
+  "billing-api": ["Invoice PDF export", "Add tax columns to schema", "Retry failed webhooks"],
+  "docs-site": ["Rewrite the quickstart guide", "Broken links in the API reference"],
+};
+// Titles use a count of their own rather than the generator, so adding them left every number as it was.
+let titled = 0;
+const titleFor = (project) => TITLES[project][titled++ % TITLES[project].length];
 const iso = (ms) => new Date(ms).toISOString();
 const files = new Map();
 const write = (path, rows) => files.set(join(home, path), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
@@ -90,7 +99,9 @@ for (let d = 29; d >= 0; d--) {
     const cwd = join(home, "code", project);
     const session = `demo-cc-${++n}`;
     const branch = pick(BRANCHES[project]);
-    const rows = [{ type: "user", timestamp: iso(start - 5 * SEC), sessionId: session, cwd, gitBranch: branch, message: { role: "user", content: "Pick up where we left off." } }];
+    const rows = [{ type: "user", timestamp: iso(start - 5 * SEC), sessionId: session, cwd, gitBranch: branch, message: { role: "user", content: n % 4 === 0 ? "The checkout tests fail on CI but pass locally, can you find out why?" : "Pick up where we left off." } }];
+    // Every fourth session has no title, so the dashboard falls back to its first message.
+    if (n % 4 !== 0) rows.push({ type: "custom-title", customTitle: titleFor(project), sessionId: session });
     for (const [i, turn] of turns(start, between(8, 34)).entries()) {
       const id = `${session}-t${i}`;
       const file = join(cwd, pick(FILES[project]));
@@ -132,12 +143,14 @@ for (let d = 29; d >= 0; d--) {
 
 // ---- Codex: ~/.codex/sessions/<date>/rollout-<id>.jsonl ---------------------------------------------------------------
 
+const codexIndex = [];
 for (let d = 29; d >= 0; d--) {
   const day = today.getTime() - d * DAY;
   for (const start of sessionStarts(day, 2)) {
     const project = pick(PROJECTS);
     const cwd = join(home, "code", project);
     const id = `demo-cx-${++n}`;
+    codexIndex.push({ id, thread_name: titleFor(project), updated_at: iso(start) });
     const model = pick(["gpt-6.2-sol", "gpt-6.2-sol", "gpt-5.3-codex"]);
     const rows = [
       { timestamp: iso(start), type: "session_meta", payload: { id, cwd, source: "cli", git: { branch: pick(BRANCHES[project]) } } },
@@ -162,6 +175,10 @@ for (let d = 29; d >= 0; d--) {
     write(`.codex/sessions/${folder}/rollout-${id}.jsonl`, rows);
   }
 }
+const sessionLogs = files.size;
+write(".codex/session_index.jsonl", codexIndex);
+
+let antigravityLogs = 0;
 
 // ---- Antigravity: ~/.gemini/antigravity/brain/<conversation>/.system_generated/logs/transcript.jsonl ------------------
 
@@ -191,6 +208,8 @@ for (let d = 29; d >= 0; d--) {
       );
     }
     write(`.gemini/antigravity/brain/${id}/.system_generated/logs/transcript.jsonl`, rows);
+    files.set(join(home, `.gemini/antigravity/annotations/${id}.pbtxt`), `title:"${titleFor(PROJECTS[n % PROJECTS.length])}"\n`);
+    antigravityLogs++;
   }
 }
 
@@ -198,5 +217,5 @@ for (const [path, text] of files) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 }
-console.log(`Wrote ${files.size} made-up session logs to ${home}`);
+console.log(`Wrote ${sessionLogs + antigravityLogs} made-up session logs to ${home}`);
 console.log(`Open them with: HOME=${home} npx @inferencache/cache dashboard --open`);

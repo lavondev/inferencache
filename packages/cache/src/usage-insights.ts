@@ -125,6 +125,8 @@ export interface SessionSummary {
   growthCurve: number[];
   /** True when this session ran as a subagent. */
   isSubagent: boolean;
+  /** What the session was about. Private text: set only when asked for (UsageOptions.titles), null when nothing says. */
+  title?: string | null;
 }
 
 export interface ToolCallBloat {

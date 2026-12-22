@@ -2,6 +2,12 @@
 
 All notable changes to Inferencache are documented in this file.
 
+## [Unreleased]
+
+### Dashboard
+- **Sessions have titles.** Each session in Sessions & Work shows what it was about, with its folder and date below. Titles are the names Claude Code, Codex and Antigravity already keep on this machine, or the start of the first message when there is none.
+- Titles appear on the dashboard page only. `usage --json` and the page's JSON export are unchanged.
+
 ## [0.3.3] - 2026-12-18
 
 ### Site and docs
