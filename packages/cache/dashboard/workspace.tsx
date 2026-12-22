@@ -49,7 +49,8 @@ export function WorkspaceView({ data, agent, onJump }: WorkspaceProps) {
     () =>
       data.insights.sessions
         .filter((s) => matchesAgent(s.tool, agent))
-        .sort((a, b) => meas.pick(b.valueUsd, b.tokens) - meas.pick(a.valueUsd, a.tokens)),
+        .sort((a, b) => meas.pick(b.valueUsd, b.tokens) - meas.pick(a.valueUsd, a.tokens))
+        .slice(0, 8),
     [data.insights.sessions, agent, meas]
   );
   const files = useMemo(() => data.insights.hotFiles.filter((f) => f.tools.some((t) => matchesAgent(t, agent))).slice(0, 10), [data.insights.hotFiles, agent]);
@@ -171,8 +172,10 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
   const open = shown.find((s) => s.session === picked) ?? shown[0];
   const ridges = useMemo(() => shown.map((s) => ({ key: s.session, curve: s.growthCurve })), [shown]);
   const meas = useMeasure();
-  const cost = (s: SessionSummary) =>
-    meas.unit === "tokens" ? tokens(s.tokens) : s.valueUsd === 0 && isUnpriced(data, s.tool) ? "No price" : usd(s.valueUsd);
+  // A session on a model with no list price didn't cost nothing, even when the agent's other models have one.
+  const unpriced = (s: SessionSummary) =>
+    s.valueUsd === 0 && (isUnpriced(data, s.tool) || data.byModel.some((m) => m.tool === s.tool && m.model === s.model && !m.priced));
+  const cost = (s: SessionSummary) => (meas.unit === "tokens" ? tokens(s.tokens) : unpriced(s) ? "No price" : usd(s.valueUsd));
 
   const pick = (session: string) => {
     setPicked(session);

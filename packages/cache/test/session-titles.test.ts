@@ -176,6 +176,33 @@ describe("title text", () => {
   });
 });
 
+describe("sessions sent to the page", () => {
+  it("hold each agent's own top 8 by dollars and by tokens, while the JSON output keeps the 8 costliest", async () => {
+    const files: Record<string, readonly unknown[]> = {};
+    for (let i = 0; i < 10; i++) {
+      const usage = { input_tokens: 1_000_000 + i, output_tokens: 1000 };
+      files[`claude/projects/-p/big${i}.jsonl`] = [reply(`big${i}`, { message: { id: `big${i}`, model: "claude-opus-5-5", usage, content: [] } })];
+    }
+    // More tokens than any other Claude session, but nearly all read from cache, so it costs the least.
+    files["claude/projects/-p/cached.jsonl"] = [
+      reply("cached", { message: { id: "cached", model: "claude-opus-5-5", usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 2_000_000 }, content: [] } }),
+    ];
+    files["codex/sessions/2026/12/01/rollout-small.jsonl"] = [
+      { timestamp: ago(20), type: "session_meta", payload: { id: "small", cwd: "/home/me/proj" } },
+      { timestamp: ago(10), type: "token_usage_record", payload: { response_id: "r1", model: "gpt-6.2-sol", usage: { input_tokens: 500, cached_input_tokens: 0, output_tokens: 50 } } },
+    ];
+    const { sources } = await home(files);
+    const ids = (d: Awaited<ReturnType<typeof loadUsage>>) => d.insights.sessions.map((s) => s.session);
+    const json = ids(await loadUsage("7d", { sources }));
+    expect(json).toHaveLength(8);
+    expect(json).not.toContain("small");
+    const page = ids(await loadUsage("7d", { sources, forPage: true }));
+    expect(page.slice(0, 8)).toEqual(json);
+    expect(page).toContain("small");
+    expect(page).toContain("cached");
+  });
+});
+
 describe("titles stay on the page", () => {
   it("are left out of usage --json, the terminal reports and the JSON export", async () => {
     const { sources } = await home({ "claude/projects/-p/s1.jsonl": [user("s1", "private words"), named("s1", "Private name <b>x</b>"), reply("s1")] });
@@ -187,7 +214,7 @@ describe("titles stay on the page", () => {
     try {
       const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/_inferencache/usage?range=7d`;
       expect(await (await fetch(base)).text()).not.toMatch(/private/i);
-      const page = (await (await fetch(`${base}&titles=1`)).json()) as typeof data;
+      const page = (await (await fetch(`${base}&page=1`)).json()) as typeof data;
       expect(page.insights.sessions[0]!.title).toBe("Private name <b>x</b>"); // As logged: the page renders it as text.
       expect(JSON.stringify(page)).not.toContain("private words");
     } finally {

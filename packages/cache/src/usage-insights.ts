@@ -125,7 +125,7 @@ export interface SessionSummary {
   growthCurve: number[];
   /** True when this session ran as a subagent. */
   isSubagent: boolean;
-  /** What the session was about. Private text: set only when asked for (UsageOptions.titles), null when nothing says. */
+  /** What the session was about. Private text: set only for the dashboard page (UsageOptions.forPage), null when nothing says. */
   title?: string | null;
 }
 
@@ -169,7 +169,7 @@ export interface Insights {
   rhythmTokens: number[][];
   /** Claude Code's 5-hour windows in the range, oldest first. */
   windows: { start: number; valueUsd: number; tokens: number }[];
-  /** The costliest sessions in the range. */
+  /** The costliest sessions in the range. With InsightsOptions.sessionsPerAgent, enough to list any one agent's. */
   sessions: SessionSummary[];
   /** Prompt-cache hit rate and cache-break cost per coding agent. */
   cacheHealth: CacheHealthSummary[];
@@ -269,7 +269,22 @@ interface SessionAnalysis {
   subagents: SubagentSummary[];
 }
 
-function analyzeSessions(events: readonly UsageEvent[], short: (path: string) => string, onBreak?: InsightsOptions["onBreak"]): SessionAnalysis {
+/** How many sessions a list shows. */
+export const SESSIONS_SHOWN = 8;
+
+/** The sessions a list needs to be right for any one agent, whether it ranks by dollars or by tokens. */
+function topSessionsPerAgent(byValue: readonly SessionSummary[]): SessionSummary[] {
+  const keep = new Set<SessionSummary>();
+  for (const tool of new Set(byValue.map((s) => s.tool))) {
+    const own = byValue.filter((s) => s.tool === tool);
+    for (const s of own.slice(0, SESSIONS_SHOWN)) keep.add(s);
+    for (const s of own.sort((a, b) => b.tokens - a.tokens).slice(0, SESSIONS_SHOWN)) keep.add(s);
+  }
+  return byValue.filter((s) => keep.has(s));
+}
+
+function analyzeSessions(events: readonly UsageEvent[], short: (path: string) => string, options: InsightsOptions): SessionAnalysis {
+  const { onBreak } = options;
   const bySession = new Map<string, UsageEvent[]>();
   for (const e of events) {
     const key = `${e.tool}\0${e.session}`;
@@ -424,7 +439,7 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
   sessionSummaries.sort((a, b) => b.valueUsd - a.valueUsd || b.peakContext - a.peakContext);
 
   return {
-    sessions: sessionSummaries.slice(0, 8),
+    sessions: options.sessionsPerAgent ? topSessionsPerAgent(sessionSummaries) : sessionSummaries.slice(0, SESSIONS_SHOWN),
     cacheHealth,
     cacheForensics,
     toolBloat,
@@ -907,6 +922,8 @@ export interface InsightsOptions {
   onBreak?: (event: UsageEvent, extraUsd: number, lostTokens: number) => void;
   payloads?: PayloadRecords;
   claudeSchemas?: readonly ClaudeSessionShapeRecord[];
+  /** Keep each agent's own top sessions, by dollars and by tokens, rather than the costliest overall. */
+  sessionsPerAgent?: boolean;
   from?: number;
   to?: number;
 }
@@ -917,7 +934,7 @@ export function buildInsights(
   short: (path: string) => string,
   options: InsightsOptions = {},
 ): Insights {
-  const analysis = analyzeSessions(inRange, short, options.onBreak);
+  const analysis = analyzeSessions(inRange, short, options);
   const payloadBloat = analyzePayloadBloat(inRange, options.payloads, short);
   const schemaTax = analyzeSchemaTax(inRange, options.claudeSchemas, {
     ...(options.from !== undefined ? { from: options.from } : {}),

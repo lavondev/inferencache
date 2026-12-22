@@ -142,7 +142,7 @@ function DashboardApp() {
       abortRef.current = ctrl;
       if (!opts?.background) setLoading(true);
       try {
-        const res = await fetch(`/_inferencache/usage?range=${range}&titles=1`, {
+        const res = await fetch(`/_inferencache/usage?range=${range}&page=1`, {
           cache: "no-store",
           signal: ctrl.signal,
         });

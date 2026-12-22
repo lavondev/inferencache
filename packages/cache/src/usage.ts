@@ -2346,6 +2346,8 @@ export interface SummaryOptions {
   /** Each tool's plan. Codex's is read from its log when not given. */
   plans?: Partial<Record<Tool, Plan | null>>;
   home?: string;
+  /** Keep each agent's own top sessions, so the page can be filtered to one. */
+  sessionsPerAgent?: boolean;
 }
 
 export function summarizeUsage(log: UsageLog, options: SummaryOptions = {}): UsageData {
@@ -2453,6 +2455,7 @@ export function summarizeUsage(log: UsageLog, options: SummaryOptions = {}): Usa
   const insights = buildInsights(inRange, tools, (p) => shortPath(p, home), {
     ...(payloadsInRange ? { payloads: payloadsInRange } : {}),
     claudeSchemas: log.claudeSchemas ?? [],
+    ...(options.sessionsPerAgent ? { sessionsPerAgent: true } : {}),
     from,
     to,
     onBreak: (event, usd, tokens) => breakUsd.set(event, { usd, tokens }),
@@ -2516,8 +2519,11 @@ export interface UsageOptions {
   codexPlanUsd?: number;
   antigravityPlanUsd?: number;
   sources?: LogSources;
-  /** Add a title to each session listed. Titles are private text, so only the dashboard page asks for them. */
-  titles?: boolean;
+  /**
+   * What only the dashboard page shows: each agent's own top sessions, and a title on each. Titles are private text, so
+   * nothing that prints or exports asks for them.
+   */
+  forPage?: boolean;
   /** Only this agent's logs, so that every figure, including shared files and the weekly rhythm, is its own. */
   agent?: Tool;
 }
@@ -2581,8 +2587,8 @@ export async function loadUsage(range: RangeKey, options: UsageOptions = {}, now
     codex: options.codexPlanUsd !== undefined ? setPlan(options.codexPlanUsd) : codexPlanFrom(log.codexLimits?.plan ?? null),
     antigravity: options.antigravityPlanUsd !== undefined ? setPlan(options.antigravityPlanUsd) : null,
   };
-  const data = summarizeUsage(options.agent ? scopeLogToAgent(log, options.agent) : log, { now, range, plans });
-  if (options.titles) {
+  const data = summarizeUsage(options.agent ? scopeLogToAgent(log, options.agent) : log, { now, range, plans, sessionsPerAgent: options.forPage === true });
+  if (options.forPage) {
     const { sessions } = data.insights;
     const titles = await reader.titles(sessions);
     data.insights.sessions = sessions.map((s, i) => ({ ...s, title: titles[i] ?? null }));

@@ -1,6 +1,6 @@
 // What a session was about, in a line: the name its agent gave it, or else how its first real message starts. Worked out
 // on this machine from text the agents already logged. It is private, so it is only attached for the dashboard page
-// (UsageOptions.titles) and never for `usage --json` or the page's JSON export.
+// (UsageOptions.forPage) and never for `usage --json` or the page's JSON export.
 
 /** Longest title sent to the page. Agents' own names are far shorter. */
 export const MAX_TITLE_CHARS = 200;
