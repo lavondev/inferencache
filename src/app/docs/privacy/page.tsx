@@ -99,13 +99,15 @@ export default function PrivacyDocsPage() {
             className="font-medium text-ink underline underline-offset-4 hover:text-accent"
           >
             SECURITY.md
-          </a>{" "}
-          or contact{" "}
+          </a>
+          . For anything else,{" "}
           <a
-            href="mailto:hello@inferencache.com"
+            href="https://github.com/lavondev/inferencache/issues"
+            target="_blank"
+            rel="noopener noreferrer"
             className="font-medium text-ink underline underline-offset-4 hover:text-accent"
           >
-            hello@inferencache.com
+            open an issue
           </a>
           .
         </p>
