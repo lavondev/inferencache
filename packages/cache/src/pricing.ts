@@ -3,6 +3,7 @@
 // Gemini API list prices live in gemini-prices.json for Antigravity subscription valuation.
 import { readFileSync } from "node:fs";
 import type { Usage } from "./parse.ts";
+import type { SpendByKind } from "./session-spend.ts";
 
 interface PricePeriod {
   effectiveFrom: string | null;
@@ -45,8 +46,8 @@ function periodAt(entry: ModelEntry, at: Date): PricePeriod | null {
   return current;
 }
 
-/** Dollars billed for one request at standard-tier prices, or null when the model is not in the table. */
-export function costUsd(model: string | null, usage: Usage, at: Date = new Date()): number | null {
+/** Dollars per million tokens of each kind, or null when the model is not in the table. */
+function ratesFor(model: string | null, at: Date): Usage | null {
   const entry = findModel(model);
   const period = entry ? periodAt(entry, at) : null;
   if (!period) return null;
@@ -54,10 +55,31 @@ export function costUsd(model: string | null, usage: Usage, at: Date = new Date(
   const input = p["input:text:none:-"];
   const output = p["output:text:none:-"];
   if (input === undefined || output === undefined) return null;
-  const read = p["input:text:read:-"] ?? input;
-  const write5m = p["input:text:write:5m"] ?? input;
-  const write1h = p["input:text:write:1h"] ?? write5m;
+  const cacheWrite5m = p["input:text:write:5m"] ?? input;
+  return { input, output, cacheRead: p["input:text:read:-"] ?? input, cacheWrite5m, cacheWrite1h: p["input:text:write:1h"] ?? cacheWrite5m };
+}
+
+/** Dollars billed for one request at standard-tier prices, or null when the model is not in the table. */
+export function costUsd(model: string | null, usage: Usage, at: Date = new Date()): number | null {
+  const rate = ratesFor(model, at);
+  if (!rate) return null;
   const dollars =
-    usage.input * input + usage.output * output + usage.cacheRead * read + usage.cacheWrite5m * write5m + usage.cacheWrite1h * write1h;
+    usage.input * rate.input +
+    usage.output * rate.output +
+    usage.cacheRead * rate.cacheRead +
+    usage.cacheWrite5m * rate.cacheWrite5m +
+    usage.cacheWrite1h * rate.cacheWrite1h;
   return dollars / 1_000_000;
+}
+
+/** The same dollars as costUsd, split by what they paid for. */
+export function costByKind(model: string | null, usage: Usage, at: Date = new Date()): SpendByKind | null {
+  const rate = ratesFor(model, at);
+  if (!rate) return null;
+  return {
+    cacheRead: (usage.cacheRead * rate.cacheRead) / 1_000_000,
+    cacheWrite: (usage.cacheWrite5m * rate.cacheWrite5m + usage.cacheWrite1h * rate.cacheWrite1h) / 1_000_000,
+    input: (usage.input * rate.input) / 1_000_000,
+    output: (usage.output * rate.output) / 1_000_000,
+  };
 }

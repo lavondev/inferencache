@@ -3,6 +3,7 @@ import ActivityTerrain, { type TerrainCell } from "@/components/kokonutui/activi
 import AIFileTree, { type TreeFile } from "@/components/kokonutui/ai-file-tree";
 import { cn } from "@/lib/utils";
 import type { UsageData } from "../src/usage";
+import { type SpendKind, spendParts } from "../src/session-spend";
 import type { SessionSummary } from "../src/usage-insights";
 import {
   type AgentFilter,
@@ -12,9 +13,9 @@ import {
   DAYS,
   type FindingTarget,
   fmtDuration,
+  fmtSharePct,
   hourName,
   int,
-  isUnpriced,
   matchesAgent,
   modelLabel,
   pct,
@@ -134,7 +135,7 @@ export function WorkspaceView({ data, agent, onJump }: WorkspaceProps) {
         body={`${plural(turns, ["turn", "turns"])} in ${within}. Pick a session to see how its context grew.`}
       />
       <div className="space-y-5 sm:space-y-6">
-        {sessions.length > 0 && <Sessions key={`${agent}-${data.range.key}`} data={data} sessions={sessions} onJump={onJump} />}
+        {sessions.length > 0 && <Sessions key={`${agent}-${data.range.key}`} sessions={sessions} onJump={onJump} />}
 
         {(hasHours || files.length > 0) && (
           <Panel className={cn(hasHours && files.length > 0 && "lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]")}>
@@ -162,7 +163,56 @@ export function WorkspaceView({ data, agent, onJump }: WorkspaceProps) {
 /** What to call a session: its title, or the folder it ran in when its log has nothing to go by. */
 const sessionName = (s: SessionSummary): string => s.title ?? shortProject(s.project);
 
-function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: readonly SessionSummary[]; onJump: (target: FindingTarget) => void }) {
+const SPEND_TONE: Record<SpendKind, string> = { cacheRead: "bg-ink/75", cacheWrite: "bg-ink/40", input: "bg-ink/20", output: "bg-signal" };
+
+/** What the session's cost, or its tokens, went on. None of it is waste by itself, so none of it is coral. */
+function Spend({ session: s }: { session: SessionSummary }) {
+  const meas = useMeasure();
+  const dollars = meas.unit === "usd" ? s.spend.usd : null;
+  const parts = dollars ? spendParts(dollars, "usd") : spendParts(s.spend.tokens, "tokens");
+  const total = parts.reduce((sum, p) => sum + p.value, 0);
+  const label: Record<SpendKind, string> = {
+    cacheRead: "Re-reading context",
+    cacheWrite: "Storing context",
+    input: "New input",
+    output: `${s.tool === "claude" ? "Claude" : TOOL_META[s.tool].name}'s output`,
+  };
+  const note =
+    meas.unit === "tokens" || s.spend.unpricedTokens === 0
+      ? null
+      : dollars
+        ? `${tokens(s.spend.unpricedTokens)} unpriced`
+        : "No list price";
+  return (
+    <section aria-label="Where it went" className="mt-6">
+      <div className="flex justify-between gap-x-6 text-[14px] text-muted">
+        <h4 className="shrink-0">Where {dollars ? "the cost" : "the tokens"} went</h4>
+        {note && <p className="truncate">{note}</p>}
+      </div>
+      <div aria-hidden="true" className="mt-2.5 flex h-2.5 gap-px overflow-hidden rounded-[3px]">
+        {parts.map((p) => (
+          <span key={p.kind} className={SPEND_TONE[p.kind]} style={{ width: `${(100 * p.value) / total}%` }} />
+        ))}
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        {parts.map((p) => (
+          <div key={p.kind}>
+            <dt className="flex items-center gap-2 text-[13.5px] text-muted">
+              <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-[2px]", SPEND_TONE[p.kind])} />
+              {label[p.kind]}
+            </dt>
+            <dd className="mt-0.5 text-[17px] font-semibold tracking-[-0.03em]">
+              {!dollars ? compact(p.shown) : p.shown === 0 ? "<$0.01" : usd(p.shown)}{" "}
+              <span className="font-normal text-muted">{fmtSharePct(p.value, total)}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function Sessions({ sessions, onJump }: { sessions: readonly SessionSummary[]; onJump: (target: FindingTarget) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [scope, setScope] = useState<"all" | "main">("all");
   const [at, setAt] = useState<{ share: number; value: number } | null>(null);
@@ -172,10 +222,8 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
   const open = shown.find((s) => s.session === picked) ?? shown[0];
   const ridges = useMemo(() => shown.map((s) => ({ key: s.session, curve: s.growthCurve })), [shown]);
   const meas = useMeasure();
-  // A session on a model with no list price didn't cost nothing, even when the agent's other models have one.
-  const unpriced = (s: SessionSummary) =>
-    s.valueUsd === 0 && (isUnpriced(data, s.tool) || data.byModel.some((m) => m.tool === s.tool && m.model === s.model && !m.priced));
-  const cost = (s: SessionSummary) => (meas.unit === "tokens" ? tokens(s.tokens) : unpriced(s) ? "No price" : usd(s.valueUsd));
+  // A session on a model with no list price didn't cost nothing.
+  const cost = (s: SessionSummary) => (meas.unit === "tokens" ? tokens(s.tokens) : s.spend.usd === null ? "No price" : usd(s.valueUsd));
 
   const pick = (session: string) => {
     setPicked(session);
@@ -266,6 +314,8 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
             <p className="mt-1 text-[22px] font-semibold leading-none tracking-[-0.035em]">{compact(at ? at.value : open.peakContext)} tokens</p>
           </div>
         </div>
+
+        <Spend session={open} />
 
         <Wavetable
           key={scope}

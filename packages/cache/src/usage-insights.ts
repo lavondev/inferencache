@@ -40,7 +40,8 @@ import {
   type ErrorClustersReport,
   type SubagentRoutingReport,
 } from "./diagnostics/friction-routing.ts";
-import { costUsd } from "./pricing.ts";
+import { costByKind, costUsd } from "./pricing.ts";
+import { addSpend, noSpend, type SessionSpend } from "./session-spend.ts";
 import type { Tool, ToolReport, UsageEvent } from "./usage.ts";
 
 export type {
@@ -109,6 +110,8 @@ export interface SessionSummary {
   valueUsd: number;
   /** Every token the session's turns read or wrote. */
   tokens: number;
+  /** What valueUsd and tokens are made of. */
+  spend: SessionSpend;
   /** The model that did most of the session's value. */
   model: string | null;
   /** Tokens read or written per reply on average: how much context each reply carried. */
@@ -316,6 +319,7 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
 
     let valueUsd = 0;
     let tokens = 0;
+    const spend: SessionSpend = { usd: null, tokens: noSpend(), unpricedTokens: 0 };
     let totalCtx = 0;
     let totalCached = 0;
     let peakCtx = 0;
@@ -332,6 +336,11 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
       if (curr.isSubagent) isSubagent = true;
       valueUsd += curr.valueUsd ?? 0;
       tokens += totalTokensOf(curr);
+      const { cacheRead, cacheWrite5m, cacheWrite1h, input, output } = curr.usage;
+      addSpend(spend.tokens, { cacheRead, cacheWrite: cacheWrite5m + cacheWrite1h, input, output });
+      const split = curr.valueUsd === null ? null : costByKind(curr.model, curr.usage, new Date(curr.ts));
+      if (split) addSpend((spend.usd ??= noSpend()), split);
+      else spend.unpricedTokens += totalTokensOf(curr);
       totalCtx += ctx;
       totalCached += curr.usage.cacheRead;
       if (ctx > peakCtx) peakCtx = ctx;
@@ -387,6 +396,7 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
       events: list.length,
       valueUsd,
       tokens,
+      spend,
       model: [...models].sort((a, b) => b[1] - a[1])[0]?.[0] || null,
       avgContext: totalCtx / list.length,
       startContext: curve[0] ?? 0,

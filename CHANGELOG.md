@@ -7,8 +7,9 @@ All notable changes to Inferencache are documented in this file.
 ### Dashboard
 - **Sessions have titles.** Each session in Sessions & Work shows what it was about, with its folder and date below. Titles are the names Claude Code, Codex and Antigravity already keep on this machine, or the start of the first message when there is none.
 - Filtering Sessions & Work to one agent lists that agent's own top sessions. Before, an agent with none among the costliest eight overall showed no list.
+- The session panel shows where the cost went: re-reading context, storing context, new input and the agent's output, in dollars or tokens. `usage --json` and the JSON export carry the same numbers as `spend` on each session.
 - A session on a model with no list price says "No price" instead of $0.00.
-- Titles appear on the dashboard page only. `usage --json` and the page's JSON export are unchanged.
+- Titles appear on the dashboard page only. `usage --json` and the page's JSON export leave them out.
 
 ## [0.3.3] - 2026-12-18
 
