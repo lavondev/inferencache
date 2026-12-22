@@ -188,34 +188,39 @@ function compactTokens(n: number): string {
   return String(Math.round(n));
 }
 
-export function measureClaudeToolResultBytes(content: unknown): number {
-  if (typeof content === "string") return Buffer.byteLength(content, "utf8");
+/**
+ * Measures Claude Code tool_result text bytes and counts image blocks without
+ * measuring base64 image payloads (images are billed by pixel dimensions, not
+ * base64 text length, matching the Codex reader).
+ */
+export function measureClaudeToolResult(content: unknown): { bytes: number; mediaCount: number } {
+  if (typeof content === "string") return { bytes: Buffer.byteLength(content, "utf8"), mediaCount: 0 };
   if (!Array.isArray(content)) {
-    if (content === null || content === undefined) return 0;
-    return Buffer.byteLength(JSON.stringify(content), "utf8");
+    if (content === null || content === undefined) return { bytes: 0, mediaCount: 0 };
+    return { bytes: Buffer.byteLength(JSON.stringify(content), "utf8"), mediaCount: 0 };
   }
-  let total = 0;
+  let bytes = 0;
+  let mediaCount = 0;
   for (const item of content) {
     if (typeof item === "string") {
-      total += Buffer.byteLength(item, "utf8");
+      bytes += Buffer.byteLength(item, "utf8");
       continue;
     }
     const block = obj(item);
     if (!block) continue;
     if (block["type"] === "text" && typeof block["text"] === "string") {
-      total += Buffer.byteLength(block["text"], "utf8");
+      bytes += Buffer.byteLength(block["text"], "utf8");
     } else if (block["type"] === "image") {
-      const src = obj(block["source"]);
-      if (src && typeof src["data"] === "string") {
-        total += Buffer.byteLength(src["data"], "utf8");
-      } else {
-        total += Buffer.byteLength(JSON.stringify(block), "utf8");
-      }
+      mediaCount++;
     } else {
-      total += Buffer.byteLength(JSON.stringify(block), "utf8");
+      bytes += Buffer.byteLength(JSON.stringify(block), "utf8");
     }
   }
-  return total;
+  return { bytes, mediaCount };
+}
+
+export function measureClaudeToolResultBytes(content: unknown): number {
+  return measureClaudeToolResult(content).bytes;
 }
 
 export function parseAntigravityGenericPayload(d: Record<string, unknown>): {

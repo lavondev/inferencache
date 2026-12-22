@@ -5,6 +5,7 @@ import { join } from "node:path";
 import {
   analyzePayloadBloat,
   JUMBO_PAYLOAD_BYTES,
+  measureClaudeToolResult,
   measureClaudeToolResultBytes,
   parseAntigravityGenericPayload,
   type PayloadRecords,
@@ -148,15 +149,26 @@ const ev = (
 });
 
 describe("payload-bloat byte helpers", () => {
-  it("measures Claude string, text-block, and base64 image tool_result payloads accurately", () => {
+  it("measures Claude string and text-block bytes and counts image blocks without measuring base64", () => {
     expect(measureClaudeToolResultBytes("hello")).toBe(5);
     expect(measureClaudeToolResultBytes([{ type: "text", text: "héllo" }])).toBe(6);
+    expect(
+      measureClaudeToolResult([
+        { type: "image", source: { type: "base64", media_type: "image/png", data: "A".repeat(300_000) } },
+      ]),
+    ).toEqual({ bytes: 0, mediaCount: 1 });
+    expect(
+      measureClaudeToolResult([
+        { type: "text", text: "header" },
+        { type: "image", source: { type: "base64", media_type: "image/png", data: "A".repeat(20_000) } },
+      ]),
+    ).toEqual({ bytes: 6, mediaCount: 1 });
     expect(
       measureClaudeToolResultBytes([
         { type: "text", text: "header" },
         { type: "image", source: { type: "base64", media_type: "image/png", data: "A".repeat(20_000) } },
       ]),
-    ).toBe(20_006);
+    ).toBe(6);
     expect(measureClaudeToolResultBytes(null)).toBe(0);
   });
 
@@ -290,10 +302,11 @@ describe("Claude Code payload bloat & file-read tracking", () => {
     const readTool = pb.byTool.find((t) => t.tool === "claude" && t.toolName === "Read")!;
     expect(readTool).toMatchObject({
       calls: 6, // 3 shot.png + 3 app.ts (deduplicated across resumed copy!)
-      jumboCount: 3, // 3 x 24,000 B (15,999 B app.ts is NOT jumbo)
-      jumboBytes: 72_000,
-      totalBytes: 72_000 + 15_999 + Buffer.byteLength("const y = 2;") + Buffer.byteLength("edited content"),
+      jumboCount: 0, // base64 image blocks are counted as media, not measured as oversized text
+      jumboBytes: 0,
+      totalBytes: 15_999 + Buffer.byteLength("const y = 2;") + Buffer.byteLength("edited content"),
     });
+    expect(pb.mediaAttachments).toBe(3);
 
     const bashTool = pb.byTool.find((t) => t.tool === "claude" && t.toolName === "Bash")!;
     expect(bashTool).toMatchObject({
@@ -307,7 +320,7 @@ describe("Claude Code payload bloat & file-read tracking", () => {
     expect(pb.fileReads.wholeFile).toBe(3);
     expect(pb.fileReads.wholeFileShare).toBeCloseTo(0.5, 6);
     expect(pb.fileReads.repeated).toBe(2);
-    expect(pb.fileReads.media).toMatchObject({ total: 3, wholeFile: 3, wholeFileShare: 1, repeated: 2, bytes: 72_000 });
+    expect(pb.fileReads.media).toMatchObject({ total: 3, wholeFile: 3, wholeFileShare: 1, repeated: 2, bytes: 0 });
     expect(pb.fileReads.code).toMatchObject({ total: 3, wholeFile: 0, wholeFileShare: 0, repeated: 0 });
     expect(pb.fileReads.topRepeated).toHaveLength(1);
     expect(pb.fileReads.topRepeated[0]).toMatchObject({
@@ -317,7 +330,7 @@ describe("Claude Code payload bloat & file-read tracking", () => {
       totalReads: 3,
       repeatCount: 2,
       wholeFileReads: 3,
-      totalBytes: 72_000,
+      totalBytes: 0,
       sessions: 1,
     });
 
@@ -330,7 +343,7 @@ describe("Claude Code payload bloat & file-read tracking", () => {
     const finding = data.insights.findings.find((f) => f.id === "claude-payload-bloat");
     expect(finding).toBeDefined();
     expect(finding!.kind).toBe("lever");
-    expect(finding!.title).toContain("Read");
+    expect(finding!.title).toContain("Bash");
     expect(finding!.title).toContain("repeated media reads");
     expect(finding!.evidence.some((e) => e.value.includes("shot.png"))).toBe(true);
 

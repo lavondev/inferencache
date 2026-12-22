@@ -9,7 +9,7 @@ import {
   extractCodexFileOp,
   formatBytes,
   JUMBO_PAYLOAD_BYTES,
-  measureClaudeToolResultBytes,
+  measureClaudeToolResult,
   parseAntigravityGenericPayload,
   type FileAccessRecord,
   type MediaAttachmentRecord,
@@ -202,6 +202,7 @@ interface ClaudeToolResultMeta {
   ts: number;
   toolUseId: string | null;
   bytes: number;
+  mediaCount: number;
 }
 
 interface AgPendingTool {
@@ -635,9 +636,9 @@ function readClaudeLine(state: FileState, d: Json, line: string): void {
         state.pendingErrorTools.push({ name, category: categorizeToolError(name, errText) });
       }
       if (Number.isFinite(ts)) {
-        const bytes = measureClaudeToolResultBytes(b["content"]);
+        const { bytes, mediaCount } = measureClaudeToolResult(b["content"]);
         const resKey = toolUseId ?? (uuid ? `${uuid}#${idx}` : `${session}#res#${state.claudeToolResults.size}`);
-        state.claudeToolResults.set(resKey, { session, cwd: state.cwd, ts, toolUseId, bytes });
+        state.claudeToolResults.set(resKey, { session, cwd: state.cwd, ts, toolUseId, bytes, mediaCount });
       }
     }
     return;
@@ -1774,6 +1775,7 @@ export class UsageReader {
           ...(use?.turnKey ? { turnKey: use.turnKey } : {}),
           toolName: use?.toolName ?? "unknown",
           bytes: r.bytes,
+          ...(r.mediaCount > 0 ? { mediaCount: r.mediaCount } : {}),
           ...(use?.fileOp?.kind === "read" ? { filePath: use.fileOp.path } : {}),
         });
       }
