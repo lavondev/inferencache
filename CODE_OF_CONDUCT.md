@@ -6,4 +6,4 @@ In short: be respectful and constructive, assume good intent, and keep discussio
 
 ## Reporting
 
-Report unacceptable behavior to the maintainer at hello@inferencache.com. Reports are handled privately, and the maintainer may remove content or block participants who break these rules.
+Report unacceptable behavior by [opening an issue](https://github.com/lavondev/inferencache/issues). The maintainer may remove content or block participants who break these rules.
