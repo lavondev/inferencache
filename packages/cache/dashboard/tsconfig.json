@@ -11,5 +11,5 @@
       "@/*": ["../../../src/*"]
     }
   },
-  "include": ["./**/*.ts", "./**/*.tsx"]
+  "include": ["./**/*.ts", "./**/*.tsx", "../test/share-cards.test.ts"]
 }

@@ -1,4 +1,4 @@
-import { RefreshCw, Search } from "lucide-react";
+import { RefreshCw, Search, Share } from "lucide-react";
 import { type MouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -38,6 +38,7 @@ import {
   VALID_RANGES,
 } from "./model";
 import { NoLogs, OverviewView } from "./overview";
+import { ShareView } from "./share";
 import { Choice, Drawer, DrawerPart, DrawerTitle, HeroSkeleton, Logo, Select } from "./ui";
 import { MeasureContext, measureOf } from "./unit";
 import { WorkspaceView } from "./workspace";
@@ -83,7 +84,7 @@ function DashboardApp() {
   const [unit, setUnit] = useState<Unit>(readInitialUnit);
   const measure = measureOf(unit);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [sheet, setSheet] = useState<"method" | "health" | null>(null);
+  const [sheet, setSheet] = useState<"method" | "health" | "share" | null>(null);
 
   const [usageData, setUsageData] = useState<UsageData>(() => noUsage(initial.range));
   const [usageKnown, setUsageKnown] = useState(false);
@@ -278,6 +279,9 @@ function DashboardApp() {
         group: "Page",
         keywords: ["tokens", "dollars", "usd", "price", "cost", "unit"],
       },
+      ...(foundTools.length > 0
+        ? [{ id: "action:share", label: "Share your numbers", group: "Page", keywords: ["image", "post", "x", "twitter", "png", "card"] }]
+        : []),
       {
         id: "action:refresh",
         label: "Refresh",
@@ -300,6 +304,7 @@ function DashboardApp() {
         setFindingId(id);
       } else if (id === "theme") setTheme((t) => (t === "dark" ? "light" : "dark"));
       else if (id === "unit") setUnit((u) => (u === "tokens" ? "usd" : "tokens"));
+      else if (id === "share") setSheet("share");
       else if (id === "refresh") void load();
     },
     [goTo, load]
@@ -351,6 +356,11 @@ function DashboardApp() {
         >
           <Search aria-hidden="true" className="size-4" />
         </button>
+        {foundTools.length > 0 && (
+          <button type="button" onClick={() => setSheet("share")} aria-label="Share your numbers" title="Share your numbers" className={iconButton}>
+            <Share aria-hidden="true" className="size-4" />
+          </button>
+        )}
         <SwitchButton
           showLabel={false}
           theme={theme}
@@ -490,6 +500,9 @@ function DashboardApp() {
         </div>
       </footer>
 
+      <Drawer open={sheet === "share"} onClose={() => setSheet(null)} label="Share">
+        {sheet === "share" && <ShareView data={usageData} agent={agent} />}
+      </Drawer>
       <Drawer open={sheet === "method"} onClose={() => setSheet(null)} label="How it's measured">
         <UsageMethod />
       </Drawer>

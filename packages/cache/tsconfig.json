@@ -20,5 +20,7 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "test"]
+  "include": ["src", "test"],
+  // Reads the dashboard's own modules, so it is checked with them, in dashboard/tsconfig.json.
+  "exclude": ["test/share-cards.test.ts"]
 }
