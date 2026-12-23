@@ -40,7 +40,8 @@ import {
   type ErrorClustersReport,
   type SubagentRoutingReport,
 } from "./diagnostics/friction-routing.ts";
-import { costUsd } from "./pricing.ts";
+import { costByKind, costUsd } from "./pricing.ts";
+import { addSpend, noSpend, type SessionSpend } from "./session-spend.ts";
 import type { Tool, ToolReport, UsageEvent } from "./usage.ts";
 
 export type {
@@ -109,6 +110,8 @@ export interface SessionSummary {
   valueUsd: number;
   /** Every token the session's turns read or wrote. */
   tokens: number;
+  /** What valueUsd and tokens are made of. */
+  spend: SessionSpend;
   /** The model that did most of the session's value. */
   model: string | null;
   /** Tokens read or written per reply on average: how much context each reply carried. */
@@ -125,6 +128,8 @@ export interface SessionSummary {
   growthCurve: number[];
   /** True when this session ran as a subagent. */
   isSubagent: boolean;
+  /** What the session was about. Private text: set only for the dashboard page (UsageOptions.forPage), null when nothing says. */
+  title?: string | null;
 }
 
 export interface ToolCallBloat {
@@ -167,7 +172,7 @@ export interface Insights {
   rhythmTokens: number[][];
   /** Claude Code's 5-hour windows in the range, oldest first. */
   windows: { start: number; valueUsd: number; tokens: number }[];
-  /** The costliest sessions in the range. */
+  /** The costliest sessions in the range. With InsightsOptions.sessionsPerAgent, enough to list any one agent's. */
   sessions: SessionSummary[];
   /** Prompt-cache hit rate and cache-break cost per coding agent. */
   cacheHealth: CacheHealthSummary[];
@@ -267,7 +272,22 @@ interface SessionAnalysis {
   subagents: SubagentSummary[];
 }
 
-function analyzeSessions(events: readonly UsageEvent[], short: (path: string) => string, onBreak?: InsightsOptions["onBreak"]): SessionAnalysis {
+/** How many sessions a list shows. */
+export const SESSIONS_SHOWN = 8;
+
+/** The sessions a list needs to be right for any one agent, whether it ranks by dollars or by tokens. */
+function topSessionsPerAgent(byValue: readonly SessionSummary[]): SessionSummary[] {
+  const keep = new Set<SessionSummary>();
+  for (const tool of new Set(byValue.map((s) => s.tool))) {
+    const own = byValue.filter((s) => s.tool === tool);
+    for (const s of own.slice(0, SESSIONS_SHOWN)) keep.add(s);
+    for (const s of own.sort((a, b) => b.tokens - a.tokens).slice(0, SESSIONS_SHOWN)) keep.add(s);
+  }
+  return byValue.filter((s) => keep.has(s));
+}
+
+function analyzeSessions(events: readonly UsageEvent[], short: (path: string) => string, options: InsightsOptions): SessionAnalysis {
+  const { onBreak } = options;
   const bySession = new Map<string, UsageEvent[]>();
   for (const e of events) {
     const key = `${e.tool}\0${e.session}`;
@@ -299,6 +319,7 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
 
     let valueUsd = 0;
     let tokens = 0;
+    const spend: SessionSpend = { usd: null, tokens: noSpend(), unpricedTokens: 0 };
     let totalCtx = 0;
     let totalCached = 0;
     let peakCtx = 0;
@@ -315,6 +336,11 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
       if (curr.isSubagent) isSubagent = true;
       valueUsd += curr.valueUsd ?? 0;
       tokens += totalTokensOf(curr);
+      const { cacheRead, cacheWrite5m, cacheWrite1h, input, output } = curr.usage;
+      addSpend(spend.tokens, { cacheRead, cacheWrite: cacheWrite5m + cacheWrite1h, input, output });
+      const split = curr.valueUsd === null ? null : costByKind(curr.model, curr.usage, new Date(curr.ts));
+      if (split) addSpend((spend.usd ??= noSpend()), split);
+      else spend.unpricedTokens += totalTokensOf(curr);
       totalCtx += ctx;
       totalCached += curr.usage.cacheRead;
       if (ctx > peakCtx) peakCtx = ctx;
@@ -370,6 +396,7 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
       events: list.length,
       valueUsd,
       tokens,
+      spend,
       model: [...models].sort((a, b) => b[1] - a[1])[0]?.[0] || null,
       avgContext: totalCtx / list.length,
       startContext: curve[0] ?? 0,
@@ -422,7 +449,7 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
   sessionSummaries.sort((a, b) => b.valueUsd - a.valueUsd || b.peakContext - a.peakContext);
 
   return {
-    sessions: sessionSummaries.slice(0, 8),
+    sessions: options.sessionsPerAgent ? topSessionsPerAgent(sessionSummaries) : sessionSummaries.slice(0, SESSIONS_SHOWN),
     cacheHealth,
     cacheForensics,
     toolBloat,
@@ -905,6 +932,8 @@ export interface InsightsOptions {
   onBreak?: (event: UsageEvent, extraUsd: number, lostTokens: number) => void;
   payloads?: PayloadRecords;
   claudeSchemas?: readonly ClaudeSessionShapeRecord[];
+  /** Keep each agent's own top sessions, by dollars and by tokens, rather than the costliest overall. */
+  sessionsPerAgent?: boolean;
   from?: number;
   to?: number;
 }
@@ -915,7 +944,7 @@ export function buildInsights(
   short: (path: string) => string,
   options: InsightsOptions = {},
 ): Insights {
-  const analysis = analyzeSessions(inRange, short, options.onBreak);
+  const analysis = analyzeSessions(inRange, short, options);
   const payloadBloat = analyzePayloadBloat(inRange, options.payloads, short);
   const schemaTax = analyzeSchemaTax(inRange, options.claudeSchemas, {
     ...(options.from !== undefined ? { from: options.from } : {}),

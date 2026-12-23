@@ -44,7 +44,7 @@ npx @inferencache/cache usage --compact
 
 ## The dashboard
 
-Three pages share one toolbar: pick **one agent or all**, count in **tokens or API dollars**, and choose a **range** (24 hours, 7 days, 30 days or 3 months). Press `⌘K` (or `Ctrl+K`) to search pages, findings and sessions, and use the moon icon for light or dark mode.
+Three pages share one toolbar: pick **one agent or all**, count in **tokens or API dollars**, and choose a **range** (24 hours, 7 days, 30 days or 3 months). Press `⌘K` (or `Ctrl+K`) to search pages, findings and sessions, and use the moon icon for light or dark mode. The share button turns your totals into an image to post, with no project names, paths or prompts on it.
 
 ### Overview: how much went to waste, and where
 
@@ -150,6 +150,8 @@ HOME=/tmp/inferencache-demo npx @inferencache/cache dashboard --open
 ```
 
 On Windows, set `USERPROFILE` instead of `HOME`.
+
+The dashboard's session titles come from the name each agent keeps: `custom-title` and `ai-title` lines and subagents' `.meta.json` (Claude Code), `~/.codex/session_index.jsonl` (Codex), and `~/.gemini/antigravity/annotations/<id>.pbtxt` and `subagents/*.json` (Antigravity). A session with no name shows the start of its first message. Titles appear on the dashboard page only: `usage --json` and the page's JSON export leave them out.
 
 ## Privacy and safety
 

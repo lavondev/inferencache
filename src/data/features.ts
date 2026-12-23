@@ -5,7 +5,7 @@
  * (match src/app/changelog/page.tsx), then add or edit one object in FEATURES.
  */
 
-export const FEATURES_CATALOG_VERSION = "v0.3.4";
+export const FEATURES_CATALOG_VERSION = "v0.4.0";
 export const FEATURES_LAST_UPDATED = "December 22, 2026";
 
 export type FeatureCategoryId = "forensics" | "dashboard-cli" | "shadow-rd" | "privacy";
@@ -169,6 +169,19 @@ export const FEATURES: readonly FeatureItem[] = [
     docsHref: "/docs/cli",
     since: "v0.2.1",
     accent: "var(--lane-mcp)",
+  },
+  {
+    id: "share-images",
+    title: "Share images",
+    category: "dashboard-cli",
+    whatItDoes: "Turns your own totals into an image sized for a post, with text to go with it.",
+    usefulFor: "Showing what your agents did without cropping screenshots or hiding project names.",
+    details:
+      "The share button in the dashboard's top bar makes images for re-reads, plan value, the worst pause and waste. Copy or download them as PNG. They hold counts only, never project names, paths, sessions or prompts, and nothing is uploaded.",
+    specs: ["PNG", "Counts only", "No upload"],
+    docsHref: "/docs/cli",
+    since: "v0.4.0",
+    accent: "var(--lane-sky)",
   },
   {
     id: "cli-audits",

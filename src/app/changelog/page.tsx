@@ -21,6 +21,33 @@ interface ReleaseEntry {
 
 const RELEASES: readonly ReleaseEntry[] = [
   {
+    version: "v0.4.0",
+    date: "December 22, 2026",
+    tag: "Dashboard",
+    summary: "Share your own numbers as an image, and see what each session was about and where its cost went.",
+    items: [
+      {
+        title: "Share your numbers",
+        detail:
+          "The share button turns your totals into an image sized for a post. Images hold counts only, never project names, paths or prompts, and nothing is uploaded.",
+      },
+      {
+        title: "Session titles",
+        detail:
+          "The most expensive sessions show what they were about, using names your agents already keep on this machine. Titles stay on the dashboard page and out of every export.",
+      },
+      {
+        title: "Where the cost went",
+        detail:
+          "Each session splits its cost into re-reading context, storing context, new input and output. usage --json carries the same numbers.",
+      },
+      {
+        title: "Every agent has a list",
+        detail: "Filtering to one agent shows that agent's own top sessions.",
+      },
+    ],
+  },
+  {
     version: "v0.3.4",
     date: "December 22, 2026",
     tag: "Fix",

@@ -140,8 +140,9 @@ export function handleInternal(req: IncomingMessage, res: ServerResponse, store:
       return sendJson(res, 200, summarize(classify(store.all(), { allowText }), new Date(), undefined, { allowText }), head);
     }
     case "/_inferencache/usage":
-      // Read from the Claude Code, Codex and Antigravity logs on this machine, not from the proxy's log.
-      return void loadUsage(parseRange(searchParams.get("range")), { ...usage, ...agentOption(searchParams.get("agent")) }).then(
+      // Read from the Claude Code, Codex and Antigravity logs on this machine, not from the proxy's log. The page asks for
+      // session titles and each agent's sessions; its JSON export uses the plain address, so the file it saves has no titles.
+      return void loadUsage(parseRange(searchParams.get("range")), { ...usage, ...agentOption(searchParams.get("agent")), forPage: searchParams.get("page") === "1" }).then(
         (data) => sendJson(res, 200, data, head),
         () => sendJson(res, 500, { error: "inferencache: could not read local usage logs" }, head),
       );
