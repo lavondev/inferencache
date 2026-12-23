@@ -2,7 +2,7 @@
 
 All notable changes to Inferencache are documented in this file.
 
-## [Unreleased]
+## [0.3.4] - 2026-12-22
 
 ### Fixed
 - Claude Code image blocks in tool results are now counted as `mediaCount` instead of adding their base64 payload length to text bytes and Oversized outputs token estimates (#10).

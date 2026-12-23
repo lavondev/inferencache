@@ -178,7 +178,7 @@ export default function Home() {
               <div className="flex size-28 items-center justify-center rounded-[28px] shadow-[0_20px_42px_-16px_rgba(0,0,0,0.55)] sm:size-32">
                 <BrandGlyph className="size-28 sm:size-32" />
               </div>
-              <p className="font-mono text-[12px] text-faint">v0.3.3 · Apache-2.0</p>
+              <p className="font-mono text-[12px] text-faint">v0.3.4 · Apache-2.0</p>
             </div>
           </div>
         </section>

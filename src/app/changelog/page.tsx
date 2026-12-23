@@ -21,6 +21,19 @@ interface ReleaseEntry {
 
 const RELEASES: readonly ReleaseEntry[] = [
   {
+    version: "v0.3.4",
+    date: "December 22, 2026",
+    tag: "Fix",
+    summary: "Claude Code screenshots no longer inflate Oversized outputs.",
+    items: [
+      {
+        title: "Images counted as images",
+        detail:
+          "Images in Claude Code tool results are counted as media, not measured by the length of their base64 text. Text in the same result is still measured.",
+      },
+    ],
+  },
+  {
     version: "v0.3.3",
     date: "December 18, 2026",
     tag: "Docs",
