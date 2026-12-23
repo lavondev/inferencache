@@ -43,7 +43,7 @@ Unlike passive token counters (`ccusage`, `tokscale`) that only sum tokens, or l
 - **Subagent flagship-inheritance routing:** Spots subagents inheriting flagship models instead of routing read-only research to `flash` or `sonnet`.
 - **Git-branch & hot-file spend + parse health:** Surfaces costliest git branches, repeatedly whole-read files, and **parse-health / schema-drift diagnostics** on local JSONL logs.
 
-> **Where logs are read from (read-only):** `~/.claude/projects` (plus plan tier fields only in `~/.claude.json`), `~/.codex/sessions` + `~/.codex/archived_sessions`, and `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl` (skipping `transcript_full.jsonl`, `browser_sandbox/`, and `scratch/`). Override paths with `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `ANTIGRAVITY_HOME`.
+> **Where logs are read from (read-only):** `~/.claude/projects` (plus plan tier fields only in `~/.claude.json`), `~/.codex/sessions` + `~/.codex/archived_sessions`, and `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl` (skipping `transcript_full.jsonl`, `browser_sandbox/`, and `scratch/`). For session titles, the dashboard also reads `~/.codex/session_index.jsonl` and `~/.gemini/antigravity/annotations/<id>.pbtxt`. Override paths with `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and `ANTIGRAVITY_HOME`.
 
 ---
 

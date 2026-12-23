@@ -143,7 +143,7 @@ function DashboardApp() {
       abortRef.current = ctrl;
       if (!opts?.background) setLoading(true);
       try {
-        const res = await fetch(`/_inferencache/usage?range=${range}`, {
+        const res = await fetch(`/_inferencache/usage?range=${range}&page=1`, {
           cache: "no-store",
           signal: ctrl.signal,
         });
@@ -595,6 +595,10 @@ function UsageMethod() {
           ), <code className="font-mono text-[13px] text-ink">~/.codex/sessions</code> and{" "}
           <code className="font-mono text-[13px] text-ink">~/.codex/archived_sessions</code>, and{" "}
           <code className="font-mono text-[13px] text-ink">~/.gemini/antigravity/brain</code>, read-only. Nothing is sent anywhere.
+        </p>
+        <p>
+          Session titles are the names your agents gave them, or the start of the first message. They stay on this page and are left out
+          of the JSON export.
         </p>
       </DrawerPart>
     </div>

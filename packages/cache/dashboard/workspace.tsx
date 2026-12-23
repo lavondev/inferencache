@@ -3,6 +3,7 @@ import ActivityTerrain, { type TerrainCell } from "@/components/kokonutui/activi
 import AIFileTree, { type TreeFile } from "@/components/kokonutui/ai-file-tree";
 import { cn } from "@/lib/utils";
 import type { UsageData } from "../src/usage";
+import { type SpendKind, spendParts } from "../src/session-spend";
 import type { SessionSummary } from "../src/usage-insights";
 import {
   type AgentFilter,
@@ -12,9 +13,9 @@ import {
   DAYS,
   type FindingTarget,
   fmtDuration,
+  fmtSharePct,
   hourName,
   int,
-  isUnpriced,
   matchesAgent,
   modelLabel,
   pct,
@@ -49,7 +50,8 @@ export function WorkspaceView({ data, agent, onJump }: WorkspaceProps) {
     () =>
       data.insights.sessions
         .filter((s) => matchesAgent(s.tool, agent))
-        .sort((a, b) => meas.pick(b.valueUsd, b.tokens) - meas.pick(a.valueUsd, a.tokens)),
+        .sort((a, b) => meas.pick(b.valueUsd, b.tokens) - meas.pick(a.valueUsd, a.tokens))
+        .slice(0, 8),
     [data.insights.sessions, agent, meas]
   );
   const files = useMemo(() => data.insights.hotFiles.filter((f) => f.tools.some((t) => matchesAgent(t, agent))).slice(0, 10), [data.insights.hotFiles, agent]);
@@ -133,7 +135,7 @@ export function WorkspaceView({ data, agent, onJump }: WorkspaceProps) {
         body={`${plural(turns, ["turn", "turns"])} in ${within}. Pick a session to see how its context grew.`}
       />
       <div className="space-y-5 sm:space-y-6">
-        {sessions.length > 0 && <Sessions key={`${agent}-${data.range.key}`} data={data} sessions={sessions} onJump={onJump} />}
+        {sessions.length > 0 && <Sessions key={`${agent}-${data.range.key}`} sessions={sessions} onJump={onJump} />}
 
         {(hasHours || files.length > 0) && (
           <Panel className={cn(hasHours && files.length > 0 && "lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]")}>
@@ -158,7 +160,59 @@ export function WorkspaceView({ data, agent, onJump }: WorkspaceProps) {
 
 // ---- sessions ------------------------------------------------------------------------------------------------------
 
-function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: readonly SessionSummary[]; onJump: (target: FindingTarget) => void }) {
+/** What to call a session: its title, or the folder it ran in when its log has nothing to go by. */
+const sessionName = (s: SessionSummary): string => s.title ?? shortProject(s.project);
+
+const SPEND_TONE: Record<SpendKind, string> = { cacheRead: "bg-ink/75", cacheWrite: "bg-ink/40", input: "bg-ink/20", output: "bg-signal" };
+
+/** What the session's cost, or its tokens, went on. None of it is waste by itself, so none of it is coral. */
+function Spend({ session: s }: { session: SessionSummary }) {
+  const meas = useMeasure();
+  const dollars = meas.unit === "usd" ? s.spend.usd : null;
+  const parts = dollars ? spendParts(dollars, "usd") : spendParts(s.spend.tokens, "tokens");
+  const total = parts.reduce((sum, p) => sum + p.value, 0);
+  const label: Record<SpendKind, string> = {
+    cacheRead: "Re-reading context",
+    cacheWrite: "Storing context",
+    input: "New input",
+    output: `${s.tool === "claude" ? "Claude" : TOOL_META[s.tool].name}'s output`,
+  };
+  const note =
+    meas.unit === "tokens" || s.spend.unpricedTokens === 0
+      ? null
+      : dollars
+        ? `${tokens(s.spend.unpricedTokens)} unpriced`
+        : "No list price";
+  return (
+    <section aria-label="Where it went" className="mt-6">
+      <div className="flex justify-between gap-x-6 text-[14px] text-muted">
+        <h4 className="shrink-0">Where {dollars ? "the cost" : "the tokens"} went</h4>
+        {note && <p className="truncate">{note}</p>}
+      </div>
+      <div aria-hidden="true" className="mt-2.5 flex h-2.5 gap-px overflow-hidden rounded-[3px]">
+        {parts.map((p) => (
+          <span key={p.kind} className={SPEND_TONE[p.kind]} style={{ width: `${(100 * p.value) / total}%` }} />
+        ))}
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        {parts.map((p) => (
+          <div key={p.kind}>
+            <dt className="flex items-center gap-2 text-[13.5px] text-muted">
+              <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-[2px]", SPEND_TONE[p.kind])} />
+              {label[p.kind]}
+            </dt>
+            <dd className="mt-0.5 text-[17px] font-semibold tracking-[-0.03em]">
+              {!dollars ? compact(p.shown) : p.shown === 0 ? "<$0.01" : usd(p.shown)}{" "}
+              <span className="font-normal text-muted">{fmtSharePct(p.value, total)}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function Sessions({ sessions, onJump }: { sessions: readonly SessionSummary[]; onJump: (target: FindingTarget) => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [scope, setScope] = useState<"all" | "main">("all");
   const [at, setAt] = useState<{ share: number; value: number } | null>(null);
@@ -168,8 +222,8 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
   const open = shown.find((s) => s.session === picked) ?? shown[0];
   const ridges = useMemo(() => shown.map((s) => ({ key: s.session, curve: s.growthCurve })), [shown]);
   const meas = useMeasure();
-  const cost = (s: SessionSummary) =>
-    meas.unit === "tokens" ? tokens(s.tokens) : s.valueUsd === 0 && isUnpriced(data, s.tool) ? "No price" : usd(s.valueUsd);
+  // A session on a model with no list price didn't cost nothing.
+  const cost = (s: SessionSummary) => (meas.unit === "tokens" ? tokens(s.tokens) : s.spend.usd === null ? "No price" : usd(s.valueUsd));
 
   const pick = (session: string) => {
     setPicked(session);
@@ -180,7 +234,7 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
   };
 
   return (
-    <Panel id="sessions" aria-label="Sessions" className="lg:grid-cols-[21rem_minmax(0,1fr)]">
+    <Panel id="sessions" aria-label="Sessions" className="lg:grid-cols-[21rem_minmax(0,1fr)] xl:grid-cols-[26rem_minmax(0,1fr)]">
       <div className="flex flex-col bg-card">
         <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5">
           <h2 className="text-[17px] font-semibold tracking-[-0.025em]">{meas.unit === "usd" ? "Most expensive" : "Most tokens"}</h2>
@@ -213,9 +267,12 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
                 >
                   <AgentMark tool={s.tool} className="size-[18px]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-medium tracking-[-0.015em]">{shortProject(s.project)}</span>
+                    <span title={s.title ?? undefined} className="block truncate text-[15px] font-medium tracking-[-0.015em]">
+                      {sessionName(s)}
+                    </span>
                     <span className={cn("block truncate text-[13.5px]", on ? "text-paper/70" : "text-muted")}>
                       {s.isSubagent ? "Subagent, " : ""}
+                      {s.title ? `${shortProject(s.project)}, ` : ""}
                       {when(s.end)}
                     </span>
                   </span>
@@ -229,12 +286,26 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
 
       <Cell className="flex flex-col max-lg:order-first">
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
-          <div className="min-w-0">
+          <div className="min-w-0 sm:flex-1">
             <p className="text-[14px] text-muted">
               {TOOL_META[open.tool].name}
               {open.isSubagent ? " subagent" : ""}, {modelLabel(open.model)}
             </p>
-            <p className="mt-1 text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold leading-none tracking-[-0.045em]">
+            {shown.some((s) => s.title) && (
+              // Every title sits in the same spot, so the tallest sets the height and picking a session moves nothing.
+              <div className="mt-1 grid">
+                {shown.map((s) => (
+                  <h3
+                    key={`${s.tool}-${s.session}`}
+                    aria-hidden={s !== open}
+                    className={cn("col-start-1 row-start-1 text-[19px] font-semibold leading-snug tracking-[-0.025em] text-pretty wrap-anywhere", s !== open && "invisible")}
+                  >
+                    {sessionName(s)}
+                  </h3>
+                ))}
+              </div>
+            )}
+            <p className="mt-2 text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold leading-none tracking-[-0.045em]">
               {cost(open)} <span className="text-muted">in {shortProject(open.project)}</span>
             </p>
           </div>
@@ -243,6 +314,8 @@ function Sessions({ data, sessions, onJump }: { data: UsageData; sessions: reado
             <p className="mt-1 text-[22px] font-semibold leading-none tracking-[-0.035em]">{compact(at ? at.value : open.peakContext)} tokens</p>
           </div>
         </div>
+
+        <Spend session={open} />
 
         <Wavetable
           key={scope}

@@ -151,6 +151,8 @@ HOME=/tmp/inferencache-demo npx @inferencache/cache dashboard --open
 
 On Windows, set `USERPROFILE` instead of `HOME`.
 
+The dashboard's session titles come from the name each agent keeps: `custom-title` and `ai-title` lines and subagents' `.meta.json` (Claude Code), `~/.codex/session_index.jsonl` (Codex), and `~/.gemini/antigravity/annotations/<id>.pbtxt` and `subagents/*.json` (Antigravity). A session with no name shows the start of its first message. Titles appear on the dashboard page only: `usage --json` and the page's JSON export leave them out.
+
 ## Privacy and safety
 
 - **Read-only.** It reads `~/.claude/projects` (and only the plan fields of `~/.claude.json`), `~/.codex/sessions` and `~/.codex/archived_sessions`, and Antigravity's `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl`. It skips `transcript_full.jsonl`, `browser_sandbox/` and `scratch/`, ignores symlinks, limits how large a line or config file it will read, and leaves `.env` files, `.ssh/`, `.aws/` and private keys out of file lists. It never writes to your agents' folders.
