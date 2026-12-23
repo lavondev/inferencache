@@ -2,7 +2,7 @@
 
 All notable changes to Inferencache are documented in this file.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-22
 
 ### Dashboard
 - **Share your numbers.** The share button in the top bar turns the range in view into images sized for a post: re-reads, plan value, the worst pause and waste. Copy or download the image and copy the text to go with it. Images hold counts only, never project names, paths or prompts, and nothing is uploaded. Images made from the demo logs are marked "Sample data".
