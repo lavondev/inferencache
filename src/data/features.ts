@@ -5,7 +5,7 @@
  * (match src/app/changelog/page.tsx), then add or edit one object in FEATURES.
  */
 
-export const FEATURES_CATALOG_VERSION = "v0.4.0";
+export const FEATURES_CATALOG_VERSION = "v0.4.1";
 export const FEATURES_LAST_UPDATED = "December 22, 2026";
 
 export type FeatureCategoryId = "forensics" | "dashboard-cli" | "shadow-rd" | "privacy";

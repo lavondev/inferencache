@@ -2,7 +2,7 @@
 
 All notable changes to Inferencache are documented in this file.
 
-## [Unreleased]
+## [0.4.1] - 2026-12-24
 
 ### Fixed
 - The session waves in Sessions & Work no longer drop flat and rise again every ten seconds. A refresh leaves them alone unless a session changed, and then they update in place.

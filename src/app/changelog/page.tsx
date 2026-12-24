@@ -21,6 +21,19 @@ interface ReleaseEntry {
 
 const RELEASES: readonly ReleaseEntry[] = [
   {
+    version: "v0.4.1",
+    date: "December 24, 2026",
+    tag: "Dashboard",
+    summary: "The session waves hold still while the dashboard refreshes.",
+    items: [
+      {
+        title: "Steady session waves",
+        detail:
+          "The waves in Sessions & Work no longer drop flat and rise again every ten seconds. They change only when a session does.",
+      },
+    ],
+  },
+  {
     version: "v0.4.0",
     date: "December 22, 2026",
     tag: "Dashboard",
