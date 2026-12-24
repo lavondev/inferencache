@@ -68,7 +68,7 @@ Each problem on the left opens its causes and the single worst case. Underneath 
   <img src="docs/assets/dashboard-work.png" alt="The Sessions and Work page: sessions ranked by tokens, and the selected session's context growing turn by turn" width="880" />
 </p>
 
-Pick a session to see its context grow turn by turn, its cache hit rate and its cache breaks. **Why it broke** jumps to the explanation, and **Copy session ID** lets you resume it in your agent. Further down: when in the day the work happens, which folders, git branches and models cost the most, and which files your agents read again and again.
+Pick a session to see its context grow turn by turn, its active time (pauses over 15 minutes left out), its cache hit rate and its cache breaks. **Why it broke** jumps to the explanation, and **Copy session ID** lets you resume it in your agent. Further down: when in the day the work happens, which folders, git branches and models cost the most, and which files your agents read again and again.
 
 > **About the dollar figures:** they value tokens at each provider's standard API list price, so you can compare agents and models. On a flat monthly plan they are not your bill; they show what is eating your 5-hour and weekly limits. On pay-as-you-go API keys, they are close to what you pay. Switch to **Tokens** to leave prices out.
 

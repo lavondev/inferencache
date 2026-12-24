@@ -76,6 +76,8 @@ export type {
 
 const HOUR = 3_600_000;
 const FIVE_HOURS = 5 * HOUR;
+/** A longer gap between two replies counts as time away. Kept above most tool runs, so a slow build still counts as use. */
+const ACTIVE_GAP_MS = 15 * 60_000;
 // Claude Code starts every reply with a large system prompt and tool list, so its bar is higher.
 const LONG_CONTEXT: Record<Tool, number> = { claude: 300_000, codex: 100_000, antigravity: 150_000 };
 const NAMES: Record<Tool, string> = { claude: "Claude Code", codex: "Codex", antigravity: "Antigravity" };
@@ -106,6 +108,8 @@ export interface SessionSummary {
   project: string;
   start: number;
   end: number;
+  /** Time in use: the gaps between replies, without pauses longer than ACTIVE_GAP_MS. A resumed session's end - start counts the days away too. */
+  activeMs: number;
   events: number;
   valueUsd: number;
   /** Every token the session's turns read or wrote. */
@@ -324,6 +328,7 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
     let totalCached = 0;
     let peakCtx = 0;
     let sessionBreaks = 0;
+    let activeMs = 0;
     const models = new Map<string, number>();
     const curve: number[] = [];
     let isSubagent = false;
@@ -352,6 +357,8 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
       if (i > 0) {
         const prev = list[i - 1]!;
         const prevCtx = contextOf(prev);
+        const gapMs = curr.ts - prev.ts;
+        if (gapMs <= ACTIVE_GAP_MS) activeMs += gapMs;
 
         // Warm->cold cache break: warm context (>=20k) that didn't compact/clear, yet lost >50% of its cached prefix.
         const brk = detectWarmCacheBreak(prev, curr, project, activeTtlMs);
@@ -393,6 +400,7 @@ function analyzeSessions(events: readonly UsageEvent[], short: (path: string) =>
       project,
       start: first.ts,
       end: list[list.length - 1]!.ts,
+      activeMs,
       events: list.length,
       valueUsd,
       tokens,

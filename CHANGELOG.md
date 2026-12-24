@@ -2,6 +2,12 @@
 
 All notable changes to Inferencache are documented in this file.
 
+## [0.4.1] - 2026-12-24
+
+### Fixed
+- The session waves in Sessions & Work no longer drop flat and rise again every ten seconds. A refresh leaves them alone unless a session changed, and then they update in place.
+- The session panel's "Ran for" is now "Active time": the time between replies, leaving out pauses over 15 minutes. Before, a session resumed days later counted every hour in between. `usage --json` and the JSON export carry it as `activeMs` on each session.
+
 ## [0.4.0] - 2026-12-22
 
 ### Dashboard

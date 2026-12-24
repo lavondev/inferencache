@@ -21,6 +21,24 @@ interface ReleaseEntry {
 
 const RELEASES: readonly ReleaseEntry[] = [
   {
+    version: "v0.4.1",
+    date: "December 24, 2026",
+    tag: "Dashboard",
+    summary: "Session waves hold still between refreshes, and a session's time leaves out the days you were away.",
+    items: [
+      {
+        title: "Steady session waves",
+        detail:
+          "The waves in Sessions & Work no longer drop flat and rise again every ten seconds. They change only when a session does.",
+      },
+      {
+        title: "Active time",
+        detail:
+          "The session panel's \"Ran for\" is now \"Active time\": the time between replies, leaving out pauses over 15 minutes. usage --json carries it as activeMs.",
+      },
+    ],
+  },
+  {
     version: "v0.4.0",
     date: "December 22, 2026",
     tag: "Dashboard",

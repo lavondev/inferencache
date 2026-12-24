@@ -288,7 +288,7 @@ export function Wavetable({
     height: 0,
     raf: 0,
     last: 0,
-    // When the waves started to rise, in seconds; null until they're on screen.
+    // When the waves started to rise, in seconds; null until they're on screen. They rise once per mount.
     start: null as number | null,
     visible: false,
     reduceMotion: false,
@@ -394,6 +394,8 @@ export function Wavetable({
     wakeRef.current();
   }, [index]);
 
+  // Every background refresh brings new arrays, mostly with the same figures. Only new figures redraw the waves.
+  const figures = useMemo(() => JSON.stringify(ridges), [ridges]);
   useEffect(() => {
     const v = view.current;
     const canvas = canvasRef.current;
@@ -407,7 +409,8 @@ export function Wavetable({
     }
     glRef.current = made.gl;
     paletteRef.current = null;
-    v.start = null;
+    // New figures for waves already up: the picked one stays lit instead of fading in again.
+    if (v.start !== null) made.gl.frames.forEach((frame, i) => (frame.glow = i === v.selected ? 1 : 0));
     v.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lost = (event: Event) => {
       event.preventDefault();
@@ -464,7 +467,7 @@ export function Wavetable({
       glRef.current = null;
       made.dispose();
     };
-  }, [ridges]);
+  }, [figures]);
 
   const rayFrom = (event: MouseEvent<HTMLCanvasElement>) => {
     const v = view.current;
