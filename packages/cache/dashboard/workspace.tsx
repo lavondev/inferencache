@@ -337,7 +337,7 @@ function Sessions({ sessions, onJump }: { sessions: readonly SessionSummary[]; o
         <dl className="mt-auto grid grid-cols-2 gap-x-6 gap-y-5 pt-7 sm:grid-cols-3 xl:grid-cols-6">
           {[
             { label: "Turns", value: int(open.events) },
-            { label: "Ran for", value: fmtDuration(Math.max(0, open.end - open.start)) },
+            { label: "Active time", value: fmtDuration(open.activeMs) },
             { label: "Started at", value: compact(open.startContext) },
             { label: "Average context", value: compact(open.avgContext) },
             { label: "From cache", value: `${Math.round(open.cacheHitRate * 100)}%` },
