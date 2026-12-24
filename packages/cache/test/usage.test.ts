@@ -547,6 +547,14 @@ describe("summarizing", () => {
     expect(text).toContain("run_command");
   });
 
+  it("counts a session's active time without the time away", () => {
+    // Replies 10 minutes apart, then the session is picked up again days later for another 5 minutes.
+    const events = [6 * 24 * HOUR, 6 * 24 * HOUR - 10 * MIN, 6 * 24 * HOUR - 25 * MIN, 5 * MIN, 0].map((ago) => ev("claude", ago, 1, { session: "s-resumed" }));
+    const s = summarizeUsage(logOf(events), { now: NOW, range: "7d" }).insights.sessions.find((x) => x.session === "s-resumed")!;
+    expect(s.end - s.start).toBe(6 * 24 * HOUR);
+    expect(s.activeMs).toBe(30 * MIN);
+  });
+
   it("prints a terminal report", () => {
     const log = logOf([ev("claude", HOUR, 12.5, { session: "s1" })]);
     const text = formatUsage(summarizeUsage(log, { now: NOW, plans: { claude: { name: "Pro", monthlyUsd: 20, source: "detected" } } }));
