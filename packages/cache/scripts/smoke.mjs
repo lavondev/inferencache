@@ -69,6 +69,13 @@ try {
   const body = await usage.json().catch(() => null);
   check(usage.status === 200 && body?.tools?.length === 3, "dashboard reads the logs", JSON.stringify(body)?.slice(0, 400));
   // fetch drops a Host header it is given, so this one goes through node:http.
+  const shown = await (await fetch(`${base}/_inferencache/usage?range=30d&page=1`)).json();
+  for (const tool of ["claude", "codex", "antigravity"]) {
+    const s = shown.insights.sessions.find((x) => x.tool === tool);
+    const res = await fetch(`${base}/_inferencache/brief?${new URLSearchParams({ tool, session: s?.session ?? "" })}`);
+    const { brief } = await res.json();
+    check(res.status === 200 && brief?.startsWith("# Resume brief: "), `resume brief for ${tool}`, `${res.status} ${s?.session}`);
+  }
   for (const path of ["/_inferencache/data", "/_inferencache/report"]) {
     const res = await fetch(base + path);
     check(res.status === 404, `${path} is not served`, String(res.status));

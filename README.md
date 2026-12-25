@@ -68,7 +68,11 @@ Each problem on the left opens its causes and the single worst case. Underneath 
   <img src="docs/assets/dashboard-work.png" alt="The Sessions and Work page: sessions ranked by tokens, and the selected session's context growing turn by turn" width="880" />
 </p>
 
-Pick a session to see its context grow turn by turn, its active time (pauses over 15 minutes left out), its cache hit rate and its cache breaks. **Why it broke** jumps to the explanation, and **Copy session ID** lets you resume it in your agent. Further down: when in the day the work happens, which folders, git branches and models cost the most, and which files your agents read again and again.
+Pick a session to see its context grow turn by turn, its active time (pauses over 15 minutes left out), its cache hit rate and its cache breaks. **Why it broke** jumps to the explanation, and **Copy session ID** lets you resume it in your agent.
+
+**Copy resume brief** is for a long session whose cache has gone cold. Sending one message there pays full price for the whole conversation again. The brief is a page or two of plain text to paste into a fresh thread instead: your latest request, where the agent stopped, the git branch, how it got there and the files it changed. It is put together from the log on your machine, with no AI. It hides what looks like a password or key, but read it before you share it.
+
+Further down: when in the day the work happens, which folders, git branches and models cost the most, and which files your agents read again and again.
 
 > **About the dollar figures:** they value tokens at each provider's standard API list price, so you can compare agents and models. On a flat monthly plan they are not your bill; they show what is eating your 5-hour and weekly limits. On pay-as-you-go API keys, they are close to what you pay. Switch to **Tokens** to leave prices out.
 
@@ -151,11 +155,11 @@ HOME=/tmp/inferencache-demo npx @inferencache/cache dashboard --open
 
 On Windows, set `USERPROFILE` instead of `HOME`.
 
-The dashboard's session titles come from the name each agent keeps: `custom-title` and `ai-title` lines and subagents' `.meta.json` (Claude Code), `~/.codex/session_index.jsonl` (Codex), and `~/.gemini/antigravity/annotations/<id>.pbtxt` and `subagents/*.json` (Antigravity). A session with no name shows the start of its first message. Titles appear on the dashboard page only: `usage --json` and the page's JSON export leave them out.
+The dashboard's session titles come from the name each agent keeps: `custom-title` and `ai-title` lines and subagents' `.meta.json` (Claude Code), `~/.codex/session_index.jsonl` (Codex), and `~/.gemini/antigravity/annotations/<id>.pbtxt` and `subagents/*.json` (Antigravity). A session with no name shows the start of its first message. Titles and resume briefs appear on the dashboard page only: `usage --json` and the page's JSON export leave them out.
 
 ## Privacy and safety
 
-- **Read-only.** It reads `~/.claude/projects` (and only the plan fields of `~/.claude.json`), `~/.codex/sessions` and `~/.codex/archived_sessions`, and Antigravity's `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl`. It skips `transcript_full.jsonl`, `browser_sandbox/` and `scratch/`, ignores symlinks, limits how large a line or config file it will read, and leaves `.env` files, `.ssh/`, `.aws/` and private keys out of file lists. It never writes to your agents' folders.
+- **Read-only.** It reads `~/.claude/projects` (and only the plan fields of `~/.claude.json`), `~/.codex/sessions` and `~/.codex/archived_sessions`, and Antigravity's `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl`. It skips `transcript_full.jsonl`, `browser_sandbox/` and `scratch/`, ignores symlinks, limits how large a line or config file it will read, and leaves `.env` files, `.ssh/`, `.aws/` and private keys out of file lists. It never writes to your agents' folders. When you copy a resume brief it also reads that session's full messages, checks which files its commands named still exist and when they changed, and reads the branch names and last commit from the project's `.git` folder. It doesn't run git.
 - **Nothing leaves your machine.** No telemetry and no network calls. The dashboard ships its own fonts, styles and scripts and sends a strict Content Security Policy (`script-src 'self'; style-src 'self'`, no inline code), `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`.
 - **Only reachable from your machine.** It listens on `127.0.0.1` and answers only to `localhost`, `127.0.0.1` or `[::1]`, so a website can't read your data through a rebound DNS name. Cross-site requests are refused.
 - **Never in your agent's path.** No proxy and no hooks, so it can't change what your agent sees or break features such as Claude Code's Tool Search and Remote Control.

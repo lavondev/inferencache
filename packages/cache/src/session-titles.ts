@@ -40,7 +40,7 @@ export function cleanTitle(raw: unknown, max: number = MAX_TITLE_CHARS): string 
 }
 
 /** The text inside the first <tag>…</tag>, or null. */
-function inside(text: string, tag: string): string | null {
+export function inside(text: string, tag: string): string | null {
   const open = text.indexOf(`<${tag}>`);
   if (open === -1) return null;
   const from = open + tag.length + 2;
@@ -52,7 +52,7 @@ function inside(text: string, tag: string): string | null {
 // <environment_context>. A tag a person types, such as <div>, has no hyphen or underscore.
 const WRAPPER_TAG = /<([a-z]+(?:[-_][a-z]+)+)(?:\s[^<>]*)?>/gi;
 
-function dropWrappers(text: string): string {
+export function dropWrappers(text: string): string {
   let out = "";
   let at = 0;
   WRAPPER_TAG.lastIndex = 0;
@@ -70,7 +70,7 @@ function dropWrappers(text: string): string {
 const AGENT_NOTES = /\[(?:Image|Request interrupted)[^\]\n]*\]/g;
 /** Attached files, by path: @"/a/b c.csv" or @/a/b.csv. */
 const FILE_MENTIONS = /(^|\s)@(?:"[^"\n]*"|[~/]\S*)/g;
-const AGENT_PREAMBLE = /^(?:# AGENTS\.md instructions|# Files pasted by the user|# Context from my IDE setup|Caveat: The messages below)/;
+export const AGENT_PREAMBLE = /^(?:# AGENTS\.md instructions|# Files pasted by the user|# Context from my IDE setup|Caveat: The messages below)/;
 const CODEX_REQUEST = "## My request for Codex:";
 
 /** How a message starts, as a title, or null when a person wrote none of it: a command, a reminder, a paste. */

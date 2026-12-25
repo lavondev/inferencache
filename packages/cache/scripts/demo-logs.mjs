@@ -89,6 +89,10 @@ function turns(start, count) {
   return list;
 }
 
+/** What each made-up session was asked and how it ended, for its resume brief. */
+const REQUEST = "Can you find out why this is slow and fix it?";
+const CLOSING = "The slow part was a lookup that ran once per row. It now runs once per page, and the tests pass. I haven't checked it with production-sized data.";
+
 // ---- Claude Code: ~/.claude/projects/<project>/<session>.jsonl --------------------------------------------------------
 
 let n = 0;
@@ -102,7 +106,8 @@ for (let d = 29; d >= 0; d--) {
     const rows = [{ type: "user", timestamp: iso(start - 5 * SEC), sessionId: session, cwd, gitBranch: branch, message: { role: "user", content: n % 4 === 0 ? "The checkout tests fail on CI but pass locally, can you find out why?" : "Pick up where we left off." } }];
     // Every fourth session has no title, so the dashboard falls back to its first message.
     if (n % 4 !== 0) rows.push({ type: "custom-title", customTitle: titleFor(project), sessionId: session });
-    for (const [i, turn] of turns(start, between(8, 34)).entries()) {
+    const list = turns(start, between(8, 34));
+    for (const [i, turn] of list.entries()) {
       const id = `${session}-t${i}`;
       const file = join(cwd, pick(FILES[project]));
       const tool = pick(["Read", "Read", "Edit", "Bash", "Grep"]);
@@ -125,7 +130,7 @@ for (let d = 29; d >= 0; d--) {
             cache_creation_input_tokens: turn.written,
             cache_creation: { ephemeral_5m_input_tokens: turn.written, ephemeral_1h_input_tokens: 0 },
           },
-          content: [{ type: "tool_use", id: `tu-${id}`, name: tool, input }],
+          content: [...(i === list.length - 1 ? [{ type: "text", text: CLOSING }] : []), { type: "tool_use", id: `tu-${id}`, name: tool, input }],
         },
       });
       const result = turn.failed ? (tool === "Edit" ? "String to replace not found in file." : "Command failed with exit code 1") : "ok\n".repeat(between(5, 400));
@@ -156,7 +161,9 @@ for (let d = 29; d >= 0; d--) {
       { timestamp: iso(start), type: "session_meta", payload: { id, cwd, source: "cli", git: { branch: pick(BRANCHES[project]) } } },
       { timestamp: iso(start), type: "turn_context", payload: { model, cwd } },
       { timestamp: iso(start), type: "event_msg", payload: { type: "task_started" } },
+      { timestamp: iso(start), type: "response_item", payload: { type: "message", role: "user", content: [{ type: "input_text", text: REQUEST }] } },
     ];
+    let last = start;
     for (const [i, turn] of turns(start, between(6, 26)).entries()) {
       const call = `${id}-c${i}`;
       const script = pick(["npm test", "cat " + pick(FILES[project]), "rg TODO src", "npm run lint"]);
@@ -167,9 +174,11 @@ for (let d = 29; d >= 0; d--) {
         payload: { type: "item_completed", item: { type: "CommandExecution", id: `${call}-x`, command: ["/bin/zsh", "-lc", script], cwd, status: turn.failed ? "failed" : "completed", aggregated_output: turn.failed ? "1 failed" : "ok", exit_code: turn.failed ? 1 : 0 } },
       });
       rows.push({ timestamp: iso(turn.t - SEC), type: "response_item", payload: { type: "custom_tool_call_output", call_id: call, output: [{ type: "input_text", text: `Script completed\nWall time ${turn.exec / SEC} seconds\nOutput:\nok\n` }] } });
+      last = turn.t;
       const prompt = turn.read + turn.written + turn.fresh;
       rows.push({ timestamp: iso(turn.t), type: "token_usage_record", payload: { response_id: `${id}-r${i}`, usage: { input_tokens: prompt, cached_input_tokens: turn.read, output_tokens: turn.output } } });
     }
+    rows.push({ timestamp: iso(last), type: "response_item", payload: { type: "message", role: "assistant", content: [{ type: "output_text", text: CLOSING }] } });
     const date = new Date(start);
     const folder = `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}`;
     write(`.codex/sessions/${folder}/rollout-${id}.jsonl`, rows);
@@ -186,9 +195,10 @@ for (let d = 29; d >= 0; d--) {
   const day = today.getTime() - d * DAY;
   for (const start of sessionStarts(day, 2)) {
     const id = `demo-ag-${++n}`;
-    const rows = [];
+    const rows = [{ step_index: 0, type: "USER_INPUT", status: "DONE", created_at: iso(start - 5 * SEC), content: `<USER_REQUEST>\n${REQUEST}\n</USER_REQUEST>` }];
     let step = 0;
-    for (const turn of turns(start, between(6, 30))) {
+    const list = turns(start, between(6, 30));
+    for (const turn of list) {
       const tool = pick(["view_file", "view_file", "replace_file_content", "run_command", "grep_search"]);
       rows.push({
         step_index: ++step,
@@ -199,6 +209,7 @@ for (let d = 29; d >= 0; d--) {
         input_tokens: turn.written + turn.fresh,
         cache_read_tokens: turn.read,
         output_tokens: turn.output,
+        ...(turn === list.at(-1) ? { content: CLOSING } : {}),
         tool_calls: [{ name: tool, args: {} }],
       });
       rows.push(

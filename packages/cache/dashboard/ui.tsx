@@ -141,6 +141,12 @@ export function Select<T extends string>({
   );
 }
 
+/** Browsers allow a copy only just after a click, so the text is promised to the clipboard then and filled in later. */
+function copyWhenReady(text: Promise<string>): Promise<void> {
+  if (typeof ClipboardItem === "undefined") return text.then((t) => navigator.clipboard.writeText(t));
+  return navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then((t) => new Blob([t], { type: "text/plain" })) })]);
+}
+
 export function CopyButton({
   text,
   label = "Copy",
@@ -148,16 +154,17 @@ export function CopyButton({
   variant = "quiet",
   className,
 }: {
-  text: string;
+  /** What to copy, or how to get it when it takes a moment. */
+  text: string | (() => Promise<string>);
   label?: string;
   copiedLabel?: string;
   variant?: "primary" | "quiet" | "text";
   className?: string;
 }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "copied" | "failed" | "missing">("idle");
 
   useEffect(() => {
-    if (state === "idle") return;
+    if (state === "idle" || state === "loading") return;
     const t = window.setTimeout(() => setState("idle"), 1800);
     return () => window.clearTimeout(t);
   }, [state]);
@@ -166,10 +173,25 @@ export function CopyButton({
   return (
     <button
       type="button"
+      aria-busy={state === "loading"}
       onClick={() => {
-        navigator.clipboard.writeText(text).then(
+        if (state === "loading") return;
+        if (typeof text === "string") {
+          navigator.clipboard.writeText(text).then(
+            () => setState("copied"),
+            () => setState("failed")
+          );
+          return;
+        }
+        setState("loading");
+        let missing = false;
+        const loaded = text().catch((e: unknown) => {
+          missing = true;
+          throw e;
+        });
+        copyWhenReady(loaded).then(
           () => setState("copied"),
-          () => setState("failed")
+          () => setState(missing ? "missing" : "failed")
         );
       }}
       className={cn(
@@ -182,7 +204,7 @@ export function CopyButton({
     >
       <Icon aria-hidden="true" className={variant === "primary" ? "size-4" : "size-3.5"} />
       <span aria-live="polite">
-        {state === "copied" ? copiedLabel : state === "failed" ? "Copy blocked" : label}
+        {{ idle: label, loading: "Reading log", copied: copiedLabel, failed: "Copy blocked", missing: "Couldn’t read log" }[state]}
       </span>
     </button>
   );
