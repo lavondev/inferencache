@@ -1,8 +1,10 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type SVGProps } from "react";
+import { useEffect, useRef, useState, type ComponentType, type SVGProps } from "react";
 import { AntigravityLogo, ClaudeLogo, CodexLogo } from "@/components/AgentLogos";
+import { wasted } from "@/data/example-waste";
+import { useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -43,7 +45,7 @@ const AGENTS: readonly Agent[] = [
     steps: [
       { label: "Read 268 sessions", secs: 1.9, tokens: 41_200_000, sessions: 268 },
       { label: "Weigh MCP schemas", secs: 2.2, tokens: 38_600_000 },
-      { label: "Find idle cache breaks", secs: 1.3, waste: 97.48 },
+      { label: "Find idle cache breaks", secs: 1.3, waste: wasted({ agent: "claude" }) / 100 },
     ],
   },
   {
@@ -54,7 +56,7 @@ const AGENTS: readonly Agent[] = [
     steps: [
       { label: "Read 96 sessions", secs: 1.5, tokens: 12_600_000, sessions: 96 },
       { label: "Trace failed calls", secs: 2.6, tokens: 2_400_000 },
-      { label: "Find retry spirals", secs: 1.8, waste: 25.65 },
+      { label: "Find retry spirals", secs: 1.8, waste: wasted({ agent: "codex" }) / 100 },
     ],
   },
   {
@@ -65,7 +67,7 @@ const AGENTS: readonly Agent[] = [
     steps: [
       { label: "Read 48 sessions", secs: 1.2, tokens: 6_100_000, sessions: 48 },
       { label: "Check warm prefixes", secs: 2.5, tokens: 5_200_000 },
-      { label: "Find cache & retry waste", secs: 1.9, waste: 18.4 },
+      { label: "Find cache & retry waste", secs: 1.9, waste: wasted({ agent: "antigravity" }) / 100 },
     ],
   },
 ];
@@ -124,20 +126,6 @@ function tokensText(n: number) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M tok`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k tok`;
   return `${Math.round(n)} tok`;
-}
-
-const REDUCED = "(prefers-reduced-motion: reduce)";
-
-function useReducedMotion() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const media = window.matchMedia(REDUCED);
-      media.addEventListener("change", onChange);
-      return () => media.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(REDUCED).matches,
-    () => false
-  );
 }
 
 export function HeroAuditRun({ className }: { className?: string }) {
