@@ -779,15 +779,18 @@ function cacheBreakFinding(
     });
   }
 
-  const fresh = health.tool === "claude" ? "/clear" : health.tool === "codex" ? "/new" : "/compact";
+  // Antigravity starts over with a new conversation, not a command.
+  const fresh = health.tool === "claude" ? "/clear" : health.tool === "codex" ? "/new" : null;
+  // /compact has the model read the whole thread to summarize it, so it is only cheap while the cache is warm.
+  const pauseTip = `run /compact before stepping away from a large thread, not after: once the cache expires, /compact re-reads the whole thread at full price too. If you come back to a cold thread and don't need its history, ${fresh ? `start fresh with ${fresh}` : "start a new conversation"}.`;
   const action = idleCount >= shapeCount + activeCount
     ? isEstimatedTtl
-      ? `Batch follow-up edits while the prefix cache stays warm; when resuming a large thread after an idle pause, use ${fresh} or /compact instead of rewriting the full prefix.`
+      ? `Batch follow-up edits while the prefix cache stays warm, and ${pauseTip}`
       : only1h
-        ? `When resuming a large thread after a ≥1h idle pause, use ${fresh} or /compact instead of re-reading the expired prefix at full price.`
+        ? `Batch follow-up edits within the hour the cache stays warm, and ${pauseTip}`
         : mixed1h
-          ? `Batch follow-up edits while the 5m/1h cache window stays warm; when resuming a large thread after an idle break, use ${fresh} or /compact instead of rewriting the full prefix.`
-          : `Batch follow-up edits within 5 minutes while the cache stays warm; when resuming a large thread after a break, use ${fresh} or /compact instead of rewriting the full prefix.`
+          ? `Batch follow-up edits while the 5m/1h cache window stays warm, and ${pauseTip}`
+          : `Batch follow-up edits within 5 minutes while the cache stays warm, and ${pauseTip}`
     : shapeCount > activeCount
       ? "Avoid toggling MCP servers, tools, or models mid-session — each schema mutation invalidates the cached prefix."
       : "Batch follow-up edits while the cache is warm, avoid toggling MCP servers or models mid-session, and start fresh if you return to a long thread later.";
