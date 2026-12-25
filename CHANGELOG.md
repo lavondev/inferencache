@@ -2,6 +2,11 @@
 
 All notable changes to Inferencache are documented in this file.
 
+## [Unreleased]
+
+### Dashboard
+- **Copy resume brief.** Each session in Sessions & Work has a button that copies a short handoff to paste into a fresh thread, instead of paying to send a long, cold conversation again. It holds the latest request, where the agent stopped, the git branch, how it got there and the files it changed. It works for Claude Code, Codex and Antigravity, is put together from the log on your machine with no AI, and hides what looks like a password or key. It is never part of `usage --json` or the JSON export.
+
 ## [0.4.1] - 2026-12-24
 
 ### Fixed

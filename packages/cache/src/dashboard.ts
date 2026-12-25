@@ -9,7 +9,8 @@ export interface DashboardStore {
   all(): RequestRow[];
 }
 import { parseAgentFlag } from "./cli-format.ts";
-import { loadUsage, shortPath, type UsageOptions } from "./usage.ts";
+import { resumeBrief } from "./resume-brief.ts";
+import { findSession, loadUsage, shortPath, TOOLS, type UsageOptions } from "./usage.ts";
 
 // The proxy's own pages: the dashboard at /dashboard, and its data, logo and JSON report under /_inferencache/.
 // Neither clashes with a forwarded path (/v1/... and /openai/v1/...). They answer only requests addressed to
@@ -146,6 +147,18 @@ export function handleInternal(req: IncomingMessage, res: ServerResponse, store:
         (data) => sendJson(res, 200, data, head),
         () => sendJson(res, 500, { error: "inferencache: could not read local usage logs" }, head),
       );
+    case "/_inferencache/brief": {
+      // One session's resume brief, put together when the page asks to copy it.
+      const tool = TOOLS.find((t) => t === searchParams.get("tool"));
+      const session = searchParams.get("session");
+      if (!tool || !session) return sendJson(res, 400, { error: "inferencache: name a tool and a session" }, head);
+      return void findSession(tool, session, usage)
+        .then(({ paths, title }) => (paths.length > 0 ? resumeBrief(tool, session, paths, { title }) : null))
+        .then(
+          (brief) => (brief === null ? sendJson(res, 404, { error: "inferencache: no messages found for this session" }, head) : sendJson(res, 200, { brief }, head)),
+          () => sendJson(res, 500, { error: "inferencache: could not read this session's log" }, head),
+        );
+    }
     case "/_inferencache/health":
       return sendJson(res, 200, { ok: true, mode: "shadow", db: shortPath(store.path) }, head);
     default: {

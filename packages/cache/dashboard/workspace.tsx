@@ -165,6 +165,13 @@ const sessionName = (s: SessionSummary): string => s.title ?? shortProject(s.pro
 
 const SPEND_TONE: Record<SpendKind, string> = { cacheRead: "bg-ink/75", cacheWrite: "bg-ink/40", input: "bg-ink/20", output: "bg-signal" };
 
+/** The session's resume brief: what was asked, where it stopped and what changed, to paste into a fresh thread. */
+async function fetchBrief(s: SessionSummary): Promise<string> {
+  const res = await fetch(`/_inferencache/brief?${new URLSearchParams({ tool: s.tool, session: s.session })}`);
+  if (!res.ok) throw new Error(`brief: ${res.status}`);
+  return ((await res.json()) as { brief: string }).brief;
+}
+
 /** What the session's cost, or its tokens, went on. None of it is waste by itself, so none of it is coral. */
 function Spend({ session: s }: { session: SessionSummary }) {
   const meas = useMeasure();
@@ -355,7 +362,8 @@ function Sessions({ sessions, onJump }: { sessions: readonly SessionSummary[]; o
             {open.cacheBreaks > 0 && (
               <TextLink onClick={() => onJump({ page: "diagnostics", category: "cache", sectionId: "evidence" })}>Why it broke</TextLink>
             )}
-            <CopyButton key={open.session} text={open.session} label="Copy session ID" />
+            <CopyButton key={`id-${open.session}`} text={open.session} label="Copy session ID" />
+            <CopyButton key={`brief-${open.session}`} text={() => fetchBrief(open)} label="Copy resume brief" />
           </div>
         </div>
       </Cell>

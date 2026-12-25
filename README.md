@@ -68,7 +68,11 @@ Each problem on the left opens its causes and the single worst case. Underneath 
   <img src="docs/assets/dashboard-work.png" alt="The Sessions and Work page: sessions ranked by tokens, and the selected session's context growing turn by turn" width="880" />
 </p>
 
-Pick a session to see its context grow turn by turn, its active time (pauses over 15 minutes left out), its cache hit rate and its cache breaks. **Why it broke** jumps to the explanation, and **Copy session ID** lets you resume it in your agent. Further down: when in the day the work happens, which folders, git branches and models cost the most, and which files your agents read again and again.
+Pick a session to see its context grow turn by turn, its active time (pauses over 15 minutes left out), its cache hit rate and its cache breaks. **Why it broke** jumps to the explanation, and **Copy session ID** lets you resume it in your agent.
+
+**Copy resume brief** is for a long session whose cache has gone cold. Sending one message there pays full price for the whole conversation again. The brief is a page or two of plain text to paste into a fresh thread instead: your latest request, where the agent stopped, the git branch, how it got there and the files it changed. It is put together from the log on your machine, with no AI. It hides what looks like a password or key, but read it before you share it.
+
+Further down: when in the day the work happens, which folders, git branches and models cost the most, and which files your agents read again and again.
 
 > **About the dollar figures:** they value tokens at each provider's standard API list price, so you can compare agents and models. On a flat monthly plan they are not your bill; they show what is eating your 5-hour and weekly limits. On pay-as-you-go API keys, they are close to what you pay. Switch to **Tokens** to leave prices out.
 
@@ -103,7 +107,7 @@ The compact card, here over 30 days of made-up logs:
 ├────────────────────────────────────────────────────────────────────────────┤
 │ Top Fixes                                                                  │
 │ 1. [waste] 20 of 23 Antigravity cache breaks were idle pauses (≥5m est.) · │
-│            $5.67 -> /compact                                               │
+│            $5.67                                                           │
 │ 2. [waste] 45 of 56 Claude Code cache breaks were ≥5m idle pauses          │
 │            ($19.10) -> /clear                                              │
 │ 3. [waste] 32 of 39 Codex cache breaks were idle pauses (≥5m est.) ·       │
@@ -118,7 +122,7 @@ The compact card, here over 30 days of made-up logs:
 
 | Finding | What it means | What to do |
 | :--- | :--- | :--- |
-| **Cache breaks** | A warm context (20k tokens or more) went cold, so the next turn paid full price to send it again. Split into pauses past the cache's 5-minute or 1-hour lifetime, and misses while you were active, such as a changed prompt or tool list. | After a long pause, `/compact` or start fresh (`/clear`, `/new`) rather than resending a huge thread. Batch follow-up edits while the cache is warm. |
+| **Cache breaks** | A warm context (20k tokens or more) went cold, so the next turn paid full price to send it again. Split into pauses past the cache's 5-minute or 1-hour lifetime, and misses while you were active, such as a changed prompt or tool list. | Run `/compact` before you step away from a large thread, not after: once the cache expires, `/compact` re-reads the whole thread at full price too. Coming back to a cold thread, start fresh (`/clear`, `/new`) if you don't need its history. Batch follow-up edits while the cache is warm. |
 | **Fresh work vs. cache reads** | How much of each turn was new input, output and cache writes, and how much was cached history read back. | A high hit rate with large fresh work points to oversized contexts. Compact sooner. |
 | **Failed calls and retry spirals** | Tool errors grouped by tool and cause, runs of 3 or more failures in a row, and the tokens spent recovering. | Fix the recurring cause (a wrong path, a flaky command) or add a rule telling the agent how to avoid it. |
 | **Tools never called** | MCP servers loaded into every session's first turn and then never used, and what they cost. Measured from Claude Code's logs, which record what each session loads. | Turn off servers you don't use with `/mcp`, or enable them per project. |
@@ -151,11 +155,11 @@ HOME=/tmp/inferencache-demo npx @inferencache/cache dashboard --open
 
 On Windows, set `USERPROFILE` instead of `HOME`.
 
-The dashboard's session titles come from the name each agent keeps: `custom-title` and `ai-title` lines and subagents' `.meta.json` (Claude Code), `~/.codex/session_index.jsonl` (Codex), and `~/.gemini/antigravity/annotations/<id>.pbtxt` and `subagents/*.json` (Antigravity). A session with no name shows the start of its first message. Titles appear on the dashboard page only: `usage --json` and the page's JSON export leave them out.
+The dashboard's session titles come from the name each agent keeps: `custom-title` and `ai-title` lines and subagents' `.meta.json` (Claude Code), `~/.codex/session_index.jsonl` (Codex), and `~/.gemini/antigravity/annotations/<id>.pbtxt` and `subagents/*.json` (Antigravity). A session with no name shows the start of its first message. Titles and resume briefs appear on the dashboard page only: `usage --json` and the page's JSON export leave them out.
 
 ## Privacy and safety
 
-- **Read-only.** It reads `~/.claude/projects` (and only the plan fields of `~/.claude.json`), `~/.codex/sessions` and `~/.codex/archived_sessions`, and Antigravity's `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl`. It skips `transcript_full.jsonl`, `browser_sandbox/` and `scratch/`, ignores symlinks, limits how large a line or config file it will read, and leaves `.env` files, `.ssh/`, `.aws/` and private keys out of file lists. It never writes to your agents' folders.
+- **Read-only.** It reads `~/.claude/projects` (and only the plan fields of `~/.claude.json`), `~/.codex/sessions` and `~/.codex/archived_sessions`, and Antigravity's `~/.gemini/antigravity/brain/<id>/.system_generated/logs/transcript.jsonl`. It skips `transcript_full.jsonl`, `browser_sandbox/` and `scratch/`, ignores symlinks, limits how large a line or config file it will read, and leaves `.env` files, `.ssh/`, `.aws/` and private keys out of file lists. It never writes to your agents' folders. When you copy a resume brief it also reads that session's full messages, checks which files its commands named still exist and when they changed, and reads the branch names and last commit from the project's `.git` folder. It doesn't run git.
 - **Nothing leaves your machine.** No telemetry and no network calls. The dashboard ships its own fonts, styles and scripts and sends a strict Content Security Policy (`script-src 'self'; style-src 'self'`, no inline code), `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff`.
 - **Only reachable from your machine.** It listens on `127.0.0.1` and answers only to `localhost`, `127.0.0.1` or `[::1]`, so a website can't read your data through a rebound DNS name. Cross-site requests are refused.
 - **Never in your agent's path.** No proxy and no hooks, so it can't change what your agent sees or break features such as Claude Code's Tool Search and Remote Control.

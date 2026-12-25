@@ -1716,6 +1716,16 @@ export class UsageReader {
     );
   }
 
+  /** The log files a session is in, the one written last at the end. Empty for a session no log holds. */
+  logPaths(tool: Tool, session: string): string[] {
+    const own = (s: FileState): boolean =>
+      s.session === session || (s.isSubagent ? tool === "claude" && session.endsWith(`:${s.session}`) : s.claudeSessions.has(session) || s.titles.has(session));
+    return [...this.states]
+      .filter(([, s]) => s.tool === tool && own(s))
+      .sort(([, a], [, b]) => a.mtimeMs - b.mtimeMs)
+      .map(([path]) => path);
+  }
+
   private async codexNames(): Promise<Map<string, string>> {
     const names = new Map<string, string>();
     for (const home of new Set(this.sources.codex.map((dir) => dirname(dir)))) {
@@ -2573,12 +2583,25 @@ export function parsePlanUsd(value: string | undefined): number | null {
 let shared: { reader: UsageReader; key: string } | null = null;
 let claudePlanCache: { at: number; key: string; plan: Promise<Plan | null> } | null = null;
 
+function sharedReader(sources: LogSources): UsageReader {
+  const key = JSON.stringify(sources);
+  if (!shared || shared.key !== key) shared = { reader: new UsageReader(sources), key };
+  return shared.reader;
+}
+
+/** A session's log files and title. Paths come only from the logs found on disk, never from what was asked for. */
+export async function findSession(tool: Tool, session: string, options: UsageOptions = {}): Promise<{ paths: string[]; title: string | null }> {
+  const reader = sharedReader(options.sources ?? defaultSources());
+  await reader.read();
+  const paths = reader.logPaths(tool, session);
+  return { paths, title: paths.length > 0 ? ((await reader.titles([{ tool, session }]))[0] ?? null) : null };
+}
+
 /** Reads the logs (only what changed since the last call) and summarizes them for a range. */
 export async function loadUsage(range: RangeKey, options: UsageOptions = {}, now: Date = new Date()): Promise<UsageData> {
   const sources = options.sources ?? defaultSources();
   const key = JSON.stringify(sources);
-  if (!shared || shared.key !== key) shared = { reader: new UsageReader(sources), key };
-  const { reader } = shared;
+  const reader = sharedReader(sources);
   const log = await reader.read(now.getTime());
   // The account file can be large and rarely changes: read it at most once a minute.
   if (!claudePlanCache || claudePlanCache.key !== key || now.getTime() - claudePlanCache.at > MINUTE) {
