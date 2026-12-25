@@ -1,7 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import AIContextMeter, { type ContextSegment } from "@/components/kokonutui/ai-context-meter";
 import AppleActivityCard, { type ActivityData } from "@/components/kokonutui/apple-activity-card";
 import MetricCard, { type MetricEvent, type MetricPoint } from "@/components/kokonutui/metric-card";
@@ -47,73 +46,6 @@ const AGENT_RINGS: ActivityData[] = [
     current: 91,
     target: 100,
     unit: "%",
-  },
-];
-
-interface TraceTurn {
-  turn: number;
-  time: string;
-  headline: string;
-  detail: string;
-  accent: string;
-}
-
-const SESSION_TURNS: readonly TraceTurn[] = [
-  {
-    turn: 1,
-    time: "0:00.4",
-    headline: "Turn-1 baseline loaded",
-    detail: "18.3k tokens · 4 idle MCP schemas attached",
-    accent: "var(--lane-mcp)",
-  },
-  {
-    turn: 2,
-    time: "0:14.2",
-    headline: "Warm cache hit (96.8%)",
-    detail: "Read src/app/page.tsx · $0.04 cache replay",
-    accent: "var(--lane-route)",
-  },
-  {
-    turn: 3,
-    time: "0:41.8",
-    headline: "Jumbo whole-file read",
-    detail: "48 KB package-lock slice kept in history",
-    accent: "var(--lane-bloat)",
-  },
-  {
-    turn: 4,
-    time: "1:08.5",
-    headline: "Subagent inherited flagship",
-    detail: "Explore agent ran on Opus instead of flash",
-    accent: "var(--lane-mcp)",
-  },
-  {
-    turn: 5,
-    time: "7:22.1",
-    headline: "5m idle TTL expired",
-    detail: "6m 14s pause · 118k context cold-rewritten",
-    accent: "var(--lane-ttl)",
-  },
-  {
-    turn: 6,
-    time: "7:49.0",
-    headline: "Tool retry streak (3×)",
-    detail: "Repeated failing build command · $4.80 burned",
-    accent: "var(--lane-ttl)",
-  },
-  {
-    turn: 7,
-    time: "8:12.6",
-    headline: "Cache re-warmed",
-    detail: "Paged diff applied · 97.4% cache hit restored",
-    accent: "var(--lane-route)",
-  },
-  {
-    turn: 8,
-    time: "8:34.9",
-    headline: "Session verified clean",
-    detail: "0 schema drift · 3 ranked fixes ready",
-    accent: "var(--lane-route)",
   },
 ];
 
@@ -182,26 +114,6 @@ export function ForensicsBento() {
   // Card 3: seeded spend history for Kokonut UI MetricCard
   const { data: spendData, events: spendEvents } = useMemo(() => buildSpendHistory(), []);
 
-  // Card 5: scrubbable 8-turn session trace
-  const [turnIdx, setTurnIdx] = useState(4);
-  const [playingTrace, setPlayingTrace] = useState(false);
-
-  useEffect(() => {
-    if (!playingTrace) return;
-    const id = window.setInterval(() => {
-      setTurnIdx((prev) => {
-        if (prev >= SESSION_TURNS.length - 1) {
-          setPlayingTrace(false);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 900);
-    return () => window.clearInterval(id);
-  }, [playingTrace]);
-
-  const currentTurn = SESSION_TURNS[turnIdx];
-
   return (
     <section aria-labelledby="forensics-bento-heading" className="py-16 sm:py-24 lg:py-0">
       <div className="ic-screen lg:flex lg:flex-col lg:justify-center">
@@ -218,7 +130,7 @@ export function ForensicsBento() {
           </p>
         </div>
 
-        {/* Fleet-style 1px-seamed bento frames. Row 1: 4+2 cols, with the heading; row 2: 2+2+2 cols, a screen of its own. */}
+        {/* Fleet-style 1px-seamed bento frames. Row 1: 4+2 cols, with the heading; row 2: 3+3 cols, a screen of its own. */}
         <div className="ic-bento-frame grid grid-cols-1 gap-px lg:grid-cols-6">
           {/* Card 1 (wide): Kokonut UI AIContextMeter + live MCP toggle */}
           <div className="flex flex-col justify-between gap-7 bg-paper p-6 sm:p-8 lg:col-span-4">
@@ -359,14 +271,14 @@ export function ForensicsBento() {
             Follow every token
           </h2>
           <p className="mt-3.5 text-[16.5px] leading-relaxed text-muted sm:text-[17.5px]">
-            Split spend into fresh work and cache reads, compare your agents side by side,
-            and replay any session turn by turn.
+            Split spend into fresh work and cache reads, and compare your agents
+            side by side.
           </p>
         </div>
 
         <div className="ic-bento-frame grid grid-cols-1 gap-px lg:grid-cols-6">
           {/* Card 3: Kokonut UI MetricCard — 30d spend trajectory */}
-          <div className="flex flex-col justify-between gap-6 bg-paper p-6 sm:p-8 lg:col-span-2">
+          <div className="flex flex-col justify-between gap-6 bg-paper p-6 sm:p-8 lg:col-span-3">
             <div>
               <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
                 Fresh work vs. cache read
@@ -388,7 +300,7 @@ export function ForensicsBento() {
           </div>
 
           {/* Card 4: Kokonut UI AppleActivityCard — 3 agents concentric rings */}
-          <div className="flex flex-col justify-between gap-6 bg-paper p-6 sm:p-8 lg:col-span-2">
+          <div className="flex flex-col justify-between gap-6 bg-paper p-6 sm:p-8 lg:col-span-3">
             <div>
               <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
                 Three agents, one lens
@@ -404,95 +316,6 @@ export function ForensicsBento() {
                 hideTitle
                 activities={AGENT_RINGS}
               />
-            </div>
-          </div>
-
-          {/* Card 5: Fleet-style "Every step on the record" 8-turn trace scrubber */}
-          <div className="flex flex-col justify-between gap-6 bg-paper p-6 sm:p-8 lg:col-span-2">
-            <div>
-              <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
-                Every turn on the record
-              </h3>
-              <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
-                Trace how a session grows from Turn 1 to peak—isolating whole-file reads, retries, and cold rewrites.
-              </p>
-            </div>
-
-            <div className="flex flex-1 flex-col justify-between rounded-[18px] border border-rule bg-card p-5">
-              <div>
-                <p className="font-mono text-[11.5px] text-faint tabular-nums">
-                  Turn {currentTurn.turn} of {SESSION_TURNS.length} · {currentTurn.time}
-                </p>
-                <p className="mt-2 text-[17px] font-semibold tracking-[-0.02em] text-ink">
-                  {currentTurn.headline}
-                </p>
-                <p className="mt-1 font-mono text-[12px] text-muted">
-                  {currentTurn.detail}
-                </p>
-              </div>
-
-              <div className="mt-6 space-y-4">
-                <div
-                  className="grid grid-cols-8 gap-1.5"
-                  role="tablist"
-                  aria-label="Session turns"
-                >
-                  {SESSION_TURNS.map((t, idx) => {
-                    const selected = idx === turnIdx;
-                    const past = idx <= turnIdx;
-                    return (
-                      <button
-                        key={t.turn}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        aria-label={`Turn ${t.turn}: ${t.headline}`}
-                        onClick={() => {
-                          setPlayingTrace(false);
-                          setTurnIdx(idx);
-                        }}
-                        className="group flex h-5 cursor-pointer items-center"
-                      >
-                        <span
-                          className={cn(
-                            "h-1.5 w-full rounded-full transition-all duration-200",
-                            selected ? "h-2" : "group-hover:opacity-90"
-                          )}
-                          style={{
-                            backgroundColor: past ? t.accent : "var(--rule)",
-                            opacity: selected ? 1 : past ? 0.65 : 1,
-                          }}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (playingTrace) {
-                      setPlayingTrace(false);
-                    } else {
-                      if (turnIdx >= SESSION_TURNS.length - 1) setTurnIdx(0);
-                      setPlayingTrace(true);
-                    }
-                  }}
-                  className="btn-quiet h-9 px-3.5 text-[13px]"
-                >
-                  {playingTrace ? (
-                    <>
-                      <Pause className="size-3.5" aria-hidden="true" />
-                      <span>Pause trace</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="size-3.5" aria-hidden="true" />
-                      <span>Play the run</span>
-                    </>
-                  )}
-                </button>
-              </div>
             </div>
           </div>
         </div>

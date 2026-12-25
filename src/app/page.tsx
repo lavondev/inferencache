@@ -8,7 +8,9 @@ import { BrandGlyph } from "@/components/Logo";
 import { QuickstartShowcase } from "@/components/QuickstartShowcase";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Glossary } from "@/components/Glossary";
+import { SessionSkyline } from "@/components/SessionSkyline";
 import { SiteHeader } from "@/components/SiteHeader";
+import { WasteMap } from "@/components/WasteMap";
 import SlideTextButton from "@/components/kokonutui/slide-text-button";
 
 const PAGE_TITLE = "Inferencache — Local Coding-Agent Forensics for Claude Code, Codex & Antigravity";
@@ -126,9 +128,11 @@ export default function Home() {
         </section>
 
         {/* ===================================================================
-            SECTION 1 — 2+3 Hairline Bento Grid (Kokonut UI powered)
+            SECTION 1 — Waste map, 2+2 bento grid (Kokonut UI powered), session skyline
            =================================================================== */}
+        <WasteMap />
         <ForensicsBento />
+        <SessionSkyline />
         <Glossary />
 
         {/* ===================================================================

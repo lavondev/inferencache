@@ -2,6 +2,12 @@
 
 All notable changes to Inferencache are documented in this file.
 
+## [Unreleased]
+
+### Site and docs
+- The landing page traces the example audit's waste from each agent to its cause, and shows what each fix could keep.
+- A session skyline replaces the turn-by-turn card. Drag a break along an example session to see what the next prompt would cost.
+
 ## [0.4.1] - 2026-12-24
 
 ### Fixed
