@@ -791,13 +791,13 @@ export function buildActionPlan(data: UsageData, active: AgentFilter, unit: Unit
   if (totalBreaks >= 2 || breakUsd >= 1) {
     const idleDom = idleBreaks >= shapeBreaks;
     const rule = idleDom
-      ? "### Prompt Cache Hygiene\n- When resuming a large thread after >5 minutes idle, run `/compact` (or `/clear` for a new task) instead of paying a cold prefix re-read.\n- Batch related follow-up edits together while the prompt cache stays warm."
+      ? "### Prompt Cache Hygiene\n- When a task ends on a large thread, suggest `/compact` while the prompt cache is still warm.\n- After a long pause, suggest a new thread if the history isn't needed; a cold `/compact` costs full price.\n- Batch related follow-up edits together while the prompt cache stays warm."
       : "### Prompt Cache Hygiene\n- Avoid toggling MCP servers, tools, or system prompts mid-session; each schema mutation invalidates the cached prefix.\n- Use `/compact` or start a fresh thread when switching tasks.";
     fixes.push({
       id: "cache-breaks",
       severity: "waste",
       score: Math.max(8, breakUsd * 10 + totalBreaks),
-      title: idleDom ? "Compact or start fresh after a pause" : "Keep tools and prompts stable mid-session",
+      title: idleDom ? "Compact before a pause, not after" : "Keep tools and prompts stable mid-session",
       where: "AGENTS.md or CLAUDE.md",
       figure: m.short(breakShown),
       figureNote: unit === "usd" ? "in cold re-reads" : "tokens re-sent cold",

@@ -103,7 +103,7 @@ The compact card, here over 30 days of made-up logs:
 ├────────────────────────────────────────────────────────────────────────────┤
 │ Top Fixes                                                                  │
 │ 1. [waste] 20 of 23 Antigravity cache breaks were idle pauses (≥5m est.) · │
-│            $5.67 -> /compact                                               │
+│            $5.67                                                           │
 │ 2. [waste] 45 of 56 Claude Code cache breaks were ≥5m idle pauses          │
 │            ($19.10) -> /clear                                              │
 │ 3. [waste] 32 of 39 Codex cache breaks were idle pauses (≥5m est.) ·       │
@@ -118,7 +118,7 @@ The compact card, here over 30 days of made-up logs:
 
 | Finding | What it means | What to do |
 | :--- | :--- | :--- |
-| **Cache breaks** | A warm context (20k tokens or more) went cold, so the next turn paid full price to send it again. Split into pauses past the cache's 5-minute or 1-hour lifetime, and misses while you were active, such as a changed prompt or tool list. | After a long pause, `/compact` or start fresh (`/clear`, `/new`) rather than resending a huge thread. Batch follow-up edits while the cache is warm. |
+| **Cache breaks** | A warm context (20k tokens or more) went cold, so the next turn paid full price to send it again. Split into pauses past the cache's 5-minute or 1-hour lifetime, and misses while you were active, such as a changed prompt or tool list. | Run `/compact` before you step away from a large thread, not after: once the cache expires, `/compact` re-reads the whole thread at full price too. Coming back to a cold thread, start fresh (`/clear`, `/new`) if you don't need its history. Batch follow-up edits while the cache is warm. |
 | **Fresh work vs. cache reads** | How much of each turn was new input, output and cache writes, and how much was cached history read back. | A high hit rate with large fresh work points to oversized contexts. Compact sooner. |
 | **Failed calls and retry spirals** | Tool errors grouped by tool and cause, runs of 3 or more failures in a row, and the tokens spent recovering. | Fix the recurring cause (a wrong path, a flaky command) or add a rule telling the agent how to avoid it. |
 | **Tools never called** | MCP servers loaded into every session's first turn and then never used, and what they cost. Measured from Claude Code's logs, which record what each session loads. | Turn off servers you don't use with `/mcp`, or enable them per project. |
