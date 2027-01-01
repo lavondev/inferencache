@@ -10,15 +10,15 @@ export function SiteFooter() {
           <div className="max-w-xs">
             <Logo />
             <p className="mt-3 text-[14px] leading-relaxed text-muted">
-              Zero-dependency, read-only local forensics for Claude Code, Codex, and Antigravity.
-              Inspect disk logs without hooks, proxies, or uploads.
+              See where Claude Code, Codex and Antigravity waste tokens, and how to fix it. Free, open
+              source, and nothing leaves your computer.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 href="/#quickstart"
                 className="btn-primary h-9 px-4 text-[13.5px]"
               >
-                Run via npx
+                Get started
               </Link>
               <Link
                 href="/docs"

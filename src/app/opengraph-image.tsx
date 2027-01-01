@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "Inferencache: examine your logs, locate the waste. Local forensics for coding agents.";
+  "Inferencache: see what is eating your usage limit. A free tool for Claude Code, Codex and Antigravity.";
 export const size = {
   width: 1200,
   height: 630,
@@ -74,7 +74,7 @@ export default function Image() {
               color: "#b0b0b0",
             }}
           >
-            {"Apache-2.0 · Local-first CLI"}
+            {"Free and open source"}
           </div>
         </div>
 
@@ -91,14 +91,14 @@ export default function Image() {
               color: "#f5f5f5",
             }}
           >
-            <span>{"Examine your logs."}</span>
+            <span>{"See what's eating"}</span>
             <span>
-              {"Locate"}
-              <span style={{ color: "#eb6a63", marginLeft: "0.2em" }}>{"the waste."}</span>
+              {"your"}
+              <span style={{ color: "#eb6a63", marginLeft: "0.2em" }}>{"usage limit."}</span>
             </span>
           </div>
           <div style={{ fontSize: "24px", lineHeight: 1.45, color: "#a3a3a3" }}>
-            {"Read-only local forensics for Claude Code, Codex and Antigravity. Find the cache breaks, failed calls and bloat burning your quota."}
+            {"Find out where Claude Code, Codex and Antigravity waste your tokens, and how to fix it."}
           </div>
         </div>
 
@@ -118,7 +118,7 @@ export default function Image() {
             <span style={{ color: "#eb6a63", fontWeight: 700 }}>$</span>
             <span style={{ color: "#efefea" }}>{"npx @inferencache/cache dashboard --open"}</span>
           </div>
-          <div style={{ fontSize: "18px", color: "#8c8c8c" }}>{"0 bytes uploaded · localhost:8788"}</div>
+          <div style={{ fontSize: "18px", color: "#8c8c8c" }}>{"Nothing leaves your computer"}</div>
         </div>
       </div>
     ),

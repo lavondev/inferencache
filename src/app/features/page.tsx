@@ -46,7 +46,7 @@ export default function FeaturesPage() {
             </Link>
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-2.5">
-            <CopyNpxButton label="Copy npx command" />
+            <CopyNpxButton label="Copy npx command" placement="features" />
             <Link href="/docs" className="btn-quiet h-11 px-5 text-[15px]">
               Read the docs
             </Link>

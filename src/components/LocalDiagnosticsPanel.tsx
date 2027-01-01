@@ -3,6 +3,7 @@
 import { Check } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { trackCopy } from "@/lib/analytics";
 import { copyTextToClipboard } from "./CopyCommandPill";
 import { SegmentedControl, type SegOption } from "./ui/InferencacheUI";
 
@@ -138,6 +139,7 @@ export function LocalDiagnosticsPanel() {
   async function handleCopy() {
     const ok = await copyTextToClipboard(active.command);
     if (!ok) return;
+    trackCopy(active.command, "docs-diagnostics");
     setCopiedCmd(true);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setCopiedCmd(false), 1600);

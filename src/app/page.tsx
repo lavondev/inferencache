@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { ArchitectureBento } from "@/components/ArchitectureBento";
-import { CopyNpxButton } from "@/components/CopyNpxButton";
-import { ForensicsBento } from "@/components/ForensicsBento";
 import { AgentMarks, HeroAuditRun } from "@/components/HeroAuditRun";
-import { BrandGlyph } from "@/components/Logo";
-import { QuickstartShowcase } from "@/components/QuickstartShowcase";
+import { RunCommand } from "@/components/RunCommand";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Glossary } from "@/components/Glossary";
 import { SiteHeader } from "@/components/SiteHeader";
-import SlideTextButton from "@/components/kokonutui/slide-text-button";
+import { GITHUB_URL } from "@/lib/links";
 
-const PAGE_TITLE = "Inferencache — Local Coding-Agent Forensics for Claude Code, Codex & Antigravity";
+const PAGE_TITLE = "Inferencache — See what’s eating your Claude Code, Codex & Antigravity limits";
 const PAGE_DESCRIPTION =
-  "Zero-dependency, read-only local forensics for Claude Code, Codex, and Antigravity transcripts. Diagnose 5m/1h TTL cache breaks, non-cache fresh-work burn, unused MCP schemas, jumbo payloads, and retry spirals with zero hooks or proxy.";
+  "A free, open-source tool that reads the logs Claude Code, Codex and Antigravity already keep on your computer, shows where your tokens were wasted, and tells you how to fix it. One command, no account, nothing uploaded.";
 
 export const metadata: Metadata = {
   title: { absolute: PAGE_TITLE },
@@ -47,6 +43,47 @@ const SOFTWARE_JSON_LD = {
   description: PAGE_DESCRIPTION,
 };
 
+const LEAKS = [
+  {
+    title: "Coming back after a break",
+    what: "Your agent’s provider keeps the conversation ready for a short while, often five minutes. Pause for longer and your next message sends all of it again at full price.",
+    fix: "Compact the conversation before a long break, or start a new one after it.",
+  },
+  {
+    title: "Failing the same way again",
+    what: "A command fails, the agent tries it again, and every attempt uses more tokens.",
+    fix: "Paste the suggested rule into CLAUDE.md or AGENTS.md so your agent stops repeating it.",
+  },
+  {
+    title: "Tools you never use",
+    what: "Each tool server (MCP) you connect can add its instructions to every session, even if you never call it. Claude Code’s logs show which ones.",
+    fix: "Turn off the servers on the list.",
+  },
+] as const;
+
+const QUESTIONS = [
+  {
+    q: "Does anything leave my computer?",
+    a: "No. npx downloads the tool from npm, and from then on it makes no network calls. Your code, prompts and logs stay where they are.",
+  },
+  {
+    q: "Can it break or slow down my agent?",
+    a: "No. It only reads the logs your agent has already written. It never changes them and never sits between you and your agent.",
+  },
+  {
+    q: "What does it cost?",
+    a: "Nothing. It’s free and open source under Apache-2.0, and there’s no account to create.",
+  },
+  {
+    q: "Are the dollar amounts my bill?",
+    a: "Not on a monthly plan. They show what the tokens would cost at API prices, so you can see what uses up your limit fastest. If you pay per token, they’re close to your bill.",
+  },
+] as const;
+
+const H2 = "text-[clamp(1.95rem,4.2vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-balance text-ink";
+const SECTION = "ic-screen py-16 sm:py-24 lg:flex lg:flex-col lg:justify-center";
+const TEXT_LINK = "font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink";
+
 export default function Home() {
   return (
     <div className="flex min-h-svh flex-col bg-paper text-ink">
@@ -67,120 +104,138 @@ export default function Home() {
       <SiteHeader ctaHref="#quickstart" />
 
       <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-5 sm:px-8">
-        {/* ===================================================================
-            HERO — headline on the left, a replayed example audit on the right
-           =================================================================== */}
         <section
-          aria-label="Hero"
-          className="ic-screen grid items-center gap-12 pt-12 pb-16 sm:pt-16 sm:pb-24 lg:grid-cols-2 lg:content-center lg:gap-16"
+          aria-label="Introduction"
+          className="ic-screen grid items-center gap-12 pt-10 pb-16 sm:pt-16 sm:pb-24 lg:grid-cols-2 lg:content-center lg:gap-16"
         >
-          <div className="@container min-w-0">
-            <p className="text-[15px] tracking-[-0.01em] text-muted">Local forensics for coding agents.</p>
-            {/* One sentence a line. The longer one is about 7.9 times the font size wide, so 12% of the column always fits it. */}
-            <h1 className="mt-5 text-[clamp(2rem,12cqi,4.4rem)] font-semibold leading-[0.98] tracking-[-0.05em] text-ink">
-              <span className="block whitespace-nowrap">Examine your logs.</span>
-              <span className="block whitespace-nowrap">
-                Locate <span className="text-accent">the waste.</span>
-              </span>
+          <div className="min-w-0">
+            <h1 className="text-[clamp(2.5rem,6vw,4.25rem)] font-semibold leading-[1] tracking-[-0.05em] text-balance text-ink">
+              See what&rsquo;s eating your <span className="text-accent">usage limit.</span>
             </h1>
 
             <p className="mt-6 max-w-[46ch] text-[17px] leading-relaxed text-pretty text-muted sm:text-[18px]">
-              For developers who use Claude Code, Codex, or Antigravity and want to know where their tokens
-              and quota go. It reads the logs already on your machine, read-only, with no hooks and no proxy.
+              Inferencache reads the logs your coding agent already keeps on your computer. It shows you where
+              tokens were wasted, and how to stop it.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-2.5">
-              <CopyNpxButton
-                label="Copy npx command"
-                copiedLabel="Copied npx command"
-                variant="primary"
-              />
-              <SlideTextButton
-                href="/docs"
-                text="Read docs"
-                hoverText="Quickstart"
-                variant="ghost"
-                animateIn={false}
-              />
-            </div>
+            <RunCommand placement="hero" className="mt-8" />
+            <p className="mt-3 text-[14px] leading-relaxed text-muted">
+              Paste it into your computer&rsquo;s terminal. You need{" "}
+              <a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                Node.js
+              </a>{" "}
+              20 or newer. Free, with no account.
+            </p>
 
-            <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 text-[14px] text-muted">
-              <div className="flex items-center gap-3">
-                <AgentMarks />
-                <span>Claude Code, Codex, Antigravity</span>
-              </div>
-              <span aria-hidden="true" className="hidden h-4 w-px bg-rule sm:block" />
-              <span>
-                <span className="font-medium text-ink tabular-nums">0</span> runtime dependencies
-              </span>
+            <div className="mt-8 flex items-center gap-3 text-[14px] text-muted">
+              <AgentMarks />
+              <span>Works with Claude Code, Codex and Antigravity</span>
             </div>
           </div>
 
           <div className="min-w-0">
             <HeroAuditRun />
-            <p className="mt-3 px-1 text-[12.5px] leading-relaxed text-faint">
-              Example figures. Dollar amounts are API-equivalent: what the tokens would cost at the providers&rsquo;
-              list prices. On a flat subscription they aren&rsquo;t your bill; they show what is eating your quota.
+            <p className="mt-3 px-1 text-[13px] leading-relaxed text-muted">
+              Example numbers. Dollars are what the tokens would cost at API prices, not your monthly bill.
             </p>
           </div>
         </section>
 
-        {/* ===================================================================
-            SECTION 1 — 2+3 Hairline Bento Grid (Kokonut UI powered)
-           =================================================================== */}
-        <ForensicsBento />
-        <Glossary />
+        <section aria-labelledby="leaks-heading" className={SECTION}>
+          <h2 id="leaks-heading" className={H2}>
+            Three ways tokens get wasted
+          </h2>
+          <ul className="mt-10 divide-y divide-rule border-y border-rule sm:mt-12">
+            {LEAKS.map(({ title, what, fix }) => (
+              <li key={title} className="grid gap-x-10 gap-y-3 py-7 md:grid-cols-[1fr_1.4fr_1.1fr] md:py-9">
+                <h3 className="text-[20px] font-semibold leading-snug tracking-[-0.025em] text-ink">{title}</h3>
+                <p className="text-[16px] leading-relaxed text-muted">{what}</p>
+                <p className="text-[16px] leading-relaxed text-ink">
+                  <span className="font-semibold">Fix: </span>
+                  {fix}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-[15px] text-muted">
+            It checks for more than these.{" "}
+            <Link href="/features" className={TEXT_LINK}>
+              See everything it finds
+            </Link>
+          </p>
+        </section>
 
-        {/* ===================================================================
-            SECTION 2 — 30-Second Quickstart (SmoothTab + AITerminal)
-           =================================================================== */}
-        <QuickstartShowcase />
-
-        {/* ===================================================================
-            SECTION 3 — 2x2 Architecture & Privacy Bento (AIAgentLanes)
-           =================================================================== */}
-        <ArchitectureBento />
-
-        {/* ===================================================================
-            SECTION 4 — Fleet-style Final CTA Card
-           =================================================================== */}
-        <section aria-labelledby="final-cta-heading" className="ic-screen lg:flex lg:flex-col lg:justify-center pt-10 pb-8 sm:pt-16">
-          <div className="grid items-center gap-10 rounded-[28px] bg-card p-8 ring-1 ring-rule sm:p-12 md:grid-cols-[1fr_auto]">
+        <section id="quickstart" aria-labelledby="quickstart-heading" className={SECTION}>
+          <div className="grid gap-x-16 gap-y-8 lg:grid-cols-2">
             <div>
-              <h2
-                id="final-cta-heading"
-                className="text-[clamp(2rem,4.6vw,3.4rem)] font-semibold leading-[1] tracking-[-0.045em] text-balance text-ink"
-              >
-                Audit your agents
-                <br />
-                in one command.
+              <h2 id="quickstart-heading" className={H2}>
+                Run one command, get a report
               </h2>
-              <p className="mt-4 max-w-[44ch] text-[16px] leading-relaxed text-muted">
-                Apache-2.0 open source. Runs straight from npx on Node 20+ with zero telemetry,
-                zero proxy, and zero external dependencies.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-2.5">
-                <CopyNpxButton
-                  label="Copy npx command"
-                  copiedLabel="Copied command"
-                  variant="primary"
-                />
-                <Link href="/features" className="btn-quiet h-11 px-5 text-[15px]">
-                  Explore all features
-                </Link>
-              </div>
-              <p className="mt-4 font-mono text-[12px] text-faint">
-                macOS · Linux · Windows · Node &gt;= 20
-              </p>
+              <RunCommand placement="quickstart" className="mt-7" />
             </div>
-
-            <div className="flex flex-col items-start gap-3 md:items-center">
-              <div className="flex size-28 items-center justify-center rounded-[28px] shadow-[0_20px_42px_-16px_rgba(0,0,0,0.55)] sm:size-32">
-                <BrandGlyph className="size-28 sm:size-32" />
-              </div>
-              <p className="font-mono text-[12px] text-faint">v0.4.1 · Apache-2.0</p>
-            </div>
+            <ol className="divide-y divide-rule border-y border-rule text-[16px] leading-relaxed text-muted lg:self-end">
+              <li className="py-3.5">
+                <span className="font-medium text-ink">Paste the command</span> into your terminal. There&rsquo;s
+                nothing to set up.
+              </li>
+              <li className="py-3.5">
+                <span className="font-medium text-ink">Your report opens</span> in the browser, with the costliest
+                problems first.
+              </li>
+              <li className="py-3.5">
+                <span className="font-medium text-ink">Make the top fix.</span> Press Ctrl+C in the terminal when
+                you&rsquo;re done.
+              </li>
+            </ol>
           </div>
+
+          <figure className="mt-10">
+            <div className="overflow-hidden rounded-2xl ring-1 ring-rule">
+              {/* The full table is unreadable at phone width, so phones get the chart of causes alone. */}
+              <Image
+                src="/images/dashboard-summary.png"
+                alt="The report: 12.1M tokens went to waste out of 275M in 30 days, a table of tokens per agent over time, and a ring showing that most of the waste came from pauses longer than five minutes."
+                width={1518}
+                height={515}
+                sizes="(min-width: 1152px) 1088px, 100vw"
+                className="hidden h-auto w-full sm:block"
+              />
+              <Image
+                src="/images/dashboard-causes.png"
+                alt="Part of the report: most of the waste, 8.6M tokens, came from pauses longer than five minutes, then failed calls and missed caches."
+                width={398}
+                height={515}
+                sizes="100vw"
+                className="h-auto w-full sm:hidden"
+              />
+            </div>
+            <figcaption className="mt-3 px-1 text-[13px] text-muted">The report, shown with sample data.</figcaption>
+          </figure>
+        </section>
+
+        <section aria-labelledby="questions-heading" className={SECTION}>
+          <h2 id="questions-heading" className={H2}>
+            Before you run it
+          </h2>
+          <dl className="mt-10 grid gap-x-16 gap-y-9 sm:mt-12 md:grid-cols-2">
+            {QUESTIONS.map(({ q, a }) => (
+              <div key={q}>
+                <dt className="text-[18px] font-semibold tracking-[-0.02em] text-ink">{q}</dt>
+                <dd className="mt-2 max-w-[56ch] text-[16px] leading-relaxed text-muted">{a}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-rule pt-6 text-[15px]">
+            <Link href="/docs" className={TEXT_LINK}>
+              Read the docs
+            </Link>
+            <Link href="/docs/privacy" className={TEXT_LINK}>
+              How it protects your data
+            </Link>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+              Check the code on GitHub
+            </a>
+          </p>
         </section>
       </main>
 

@@ -90,6 +90,10 @@ export default function PrivacyDocsPage() {
           Team and Enterprise coordination layers will export structural metrics only (tokens, models, branches, MCP
           names, break counts) and never upload prompts, replies, source code, or secrets.
         </p>
+        <p className="text-[14px] leading-[1.65] text-ink-2">
+          This website is separate from the tool. It counts page views, and uses of its copy and send buttons, with
+          Vercel Web Analytics. The tool on your machine sends nothing.
+        </p>
         <p className="text-[13px] text-ink-3">
           To report a security vulnerability privately, see{" "}
           <a
