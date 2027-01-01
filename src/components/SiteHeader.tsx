@@ -107,7 +107,7 @@ export function SiteHeader({ ctaHref = "/#quickstart" }: { ctaHref?: string }) {
               href={ctaHref}
               className="btn-primary hidden h-9 px-4 text-[14px] sm:inline-flex"
             >
-              Quickstart
+              Get started
             </Link>
             <button
               type="button"
@@ -166,7 +166,7 @@ export function SiteHeader({ ctaHref = "/#quickstart" }: { ctaHref?: string }) {
                 onClick={() => setMenuOpen(false)}
                 className="btn-primary h-11 w-full text-[14.5px]"
               >
-                Quickstart
+                Get started
               </Link>
             </div>
           </nav>

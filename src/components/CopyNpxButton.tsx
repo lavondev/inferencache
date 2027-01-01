@@ -2,13 +2,15 @@
 
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { trackCopy } from "@/lib/analytics";
+import { RUN_COMMAND } from "@/lib/command";
 import { cn } from "@/lib/utils";
 import { copyTextToClipboard } from "./CopyCommandPill";
 
-export const DEFAULT_NPX_CMD = "npx @inferencache/cache dashboard --open";
-
 interface CopyNpxButtonProps {
   command?: string;
+  /** Where the button sits, for the analytics. */
+  placement: string;
   label?: string;
   copiedLabel?: string;
   variant?: "primary" | "quiet";
@@ -16,7 +18,8 @@ interface CopyNpxButtonProps {
 }
 
 export function CopyNpxButton({
-  command = DEFAULT_NPX_CMD,
+  command = RUN_COMMAND,
+  placement,
   label = "Copy npx command",
   copiedLabel = "Copied command",
   variant = "primary",
@@ -34,6 +37,7 @@ export function CopyNpxButton({
   async function handleCopy() {
     const ok = await copyTextToClipboard(command);
     if (!ok) return;
+    trackCopy(command, placement);
     setCopied(true);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setCopied(false), 1800);
@@ -44,6 +48,7 @@ export function CopyNpxButton({
       type="button"
       onClick={handleCopy}
       aria-live="polite"
+      aria-label={`${copied ? copiedLabel : label}: ${command}`}
       title={command}
       className={cn(
         variant === "primary" ? "btn-primary" : "btn-quiet",

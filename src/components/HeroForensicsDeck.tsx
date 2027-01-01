@@ -396,6 +396,7 @@ export function HeroForensicsDeck() {
 
           <div className="flex shrink-0 items-center gap-3">
             <CopyNpxButton
+              placement="hero-deck"
               label="Run on your logs"
               copiedLabel="Copied npx command"
               className="h-11 px-5"

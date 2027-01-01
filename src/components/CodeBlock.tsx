@@ -2,6 +2,7 @@
 
 import { Check, Copy } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+import { trackCopy } from "@/lib/analytics";
 import { copyTextToClipboard } from "./CopyCommandPill";
 
 export function CodeBlock({
@@ -23,6 +24,7 @@ export function CodeBlock({
   async function handleCopy() {
     const ok = await copyTextToClipboard(code);
     if (!ok) return;
+    trackCopy(code, "docs");
     setCopied(true);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setCopied(false), 1600);

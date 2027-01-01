@@ -42,8 +42,8 @@ const AGENTS: readonly Agent[] = [
     start: 0,
     steps: [
       { label: "Read 268 sessions", secs: 1.9, tokens: 41_200_000, sessions: 268 },
-      { label: "Weigh MCP schemas", secs: 2.2, tokens: 38_600_000 },
-      { label: "Find idle cache breaks", secs: 1.3, waste: 97.48 },
+      { label: "Check for unused tools", secs: 2.2, tokens: 38_600_000 },
+      { label: "Wasted after long pauses", secs: 1.3, waste: 97.48 },
     ],
   },
   {
@@ -53,8 +53,8 @@ const AGENTS: readonly Agent[] = [
     start: 0.7,
     steps: [
       { label: "Read 96 sessions", secs: 1.5, tokens: 12_600_000, sessions: 96 },
-      { label: "Trace failed calls", secs: 2.6, tokens: 2_400_000 },
-      { label: "Find retry spirals", secs: 1.8, waste: 25.65 },
+      { label: "Look for failed commands", secs: 2.6, tokens: 2_400_000 },
+      { label: "Wasted on repeat failures", secs: 1.8, waste: 25.65 },
     ],
   },
   {
@@ -64,8 +64,8 @@ const AGENTS: readonly Agent[] = [
     start: 1.6,
     steps: [
       { label: "Read 48 sessions", secs: 1.2, tokens: 6_100_000, sessions: 48 },
-      { label: "Check warm prefixes", secs: 2.5, tokens: 5_200_000 },
-      { label: "Find cache & retry waste", secs: 1.9, waste: 18.4 },
+      { label: "Check for long pauses", secs: 2.5, tokens: 5_200_000 },
+      { label: "Wasted on pauses and failures", secs: 1.9, waste: 18.4 },
     ],
   },
 ];
@@ -183,12 +183,12 @@ export function HeroAuditRun({ className }: { className?: string }) {
   return (
     <section
       ref={ref}
-      aria-label="Example audit of three agents' logs"
+      aria-label="Example report on three agents"
       className={cn("w-full overflow-hidden rounded-2xl bg-card text-left ring-1 ring-rule", className)}
     >
       <header className="flex items-center justify-between gap-3 border-b border-rule px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <p className="truncate text-[14px] font-medium tracking-[-0.01em] text-ink">Example audit</p>
+          <p className="truncate text-[14px] font-medium tracking-[-0.01em] text-ink">Example report</p>
           <p className="font-mono text-[11px] text-faint tabular-nums">30 days · 3 agents · {secs(tick)}</p>
         </div>
         {control && (

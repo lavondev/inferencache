@@ -2,6 +2,13 @@
 
 All notable changes to Inferencache are documented in this file.
 
+## [Unreleased]
+
+### Site and docs
+- The landing page says what Inferencache does in plain words, shows the command in full, and has four sections instead of six.
+- On a phone, "Send to my computer" passes the command on through the share sheet or an email draft.
+- The site counts uses of its copy and send buttons with Vercel Web Analytics, and the privacy page says so. The tool itself still sends nothing.
+
 ## [0.4.1] - 2026-12-24
 
 ### Fixed
